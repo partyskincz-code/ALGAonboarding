@@ -54,7 +54,7 @@
       max-width: var(--max);
       margin: 0 auto;
       padding: 14px 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      display: flex; align-items: center; justify-content: flex-end; gap: 20px;
     }
     .brand {
       display: flex; align-items: center; gap: 10px;
@@ -210,6 +210,18 @@
       box-shadow: 0 4px 10px rgba(116,184,26,0.35);
     }
     .toc-card span { font-weight: 700; font-size: 0.96rem; line-height: 1.3; }
+    .toc-card.cta {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+      border-color: transparent;
+      color: #17280c;
+      padding: 20px 24px;
+      box-shadow: 0 8px 22px rgba(116,184,26,0.35);
+    }
+    .toc-card.cta .toc-icon { background: #fff; color: var(--green-dark); box-shadow: none; }
+    .toc-card.cta span { font-size: 1.15rem; }
+    .toc-card.cta:hover { color: #17280c; transform: translateY(-3px); box-shadow: 0 14px 30px rgba(63,100,16,0.32); }
+    .toc-card.cta:hover::before { opacity: 0; }
 
     section {
       margin-top: 28px;
@@ -379,21 +391,6 @@
 <body>
   <div class="topbar" id="top">
     <nav class="nav">
-      <a class="brand" href="#top">
-        <span class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="8" cy="12" r="2.2" />
-            <circle cx="16" cy="9" r="1.8" />
-            <circle cx="14" cy="16" r="1.6" />
-            <path d="M3 19c3-1 6-2 9-2s6 1 9 2" />
-          </svg>
-        </span>
-        <span>
-          ALGATECH
-          <small data-lang="cs">Příručka HR</small>
-          <small data-lang="en">HR handbook</small>
-        </span>
-      </a>
       <div class="lang-switch" aria-label="Language / Jazyk">
         <button type="button" id="btn-cs" aria-pressed="false">CZ</button>
         <button type="button" id="btn-en" class="active" aria-pressed="true">EN</button>
@@ -405,7 +402,6 @@
   <header class="hero" id="cs-top">
     <div class="hero-wrap">
       <div>
-        <span class="eyebrow"><span class="dot"></span>Příručka HR týmu</span>
         <h1>Vítejte. Toto je vaše příručka pro život a práci v Algatechu.</h1>
         <p class="lead">
           Tuto příručku pro vás připravuje <strong>HR tým Centra Algatech</strong> a je určena pro nové i stávající kolegy. Najdete tu odpovědi na většinu vašich dotazů. Postupně budeme přidávat další témata. Cokoli vám není jasné, klidně napište.
@@ -476,7 +472,7 @@
         <a class="toc-card" href="#cs-culture"><span class="toc-icon" aria-hidden="true">🧪</span><span>Kultura v laboratořích</span></a>
         <a class="toc-card" href="#cs-practical"><span class="toc-icon" aria-hidden="true">🛒</span><span>Praktické info</span></a>
         <a class="toc-card" href="#cs-life"><span class="toc-icon" aria-hidden="true">🌿</span><span>Život v Třeboni</span></a>
-        <a class="toc-card" href="#cs-ask"><span class="toc-icon" aria-hidden="true">💬</span><span>Zeptat se HR</span></a>
+        <a class="toc-card cta" href="#cs-ask"><span class="toc-icon" aria-hidden="true">💬</span><span>Zeptejte se HR — rádi pomůžeme</span></a>
       </div>
     </nav>
 
@@ -1014,7 +1010,6 @@
   <header class="hero" id="en-top">
     <div class="hero-wrap">
       <div>
-        <span class="eyebrow"><span class="dot"></span>Your HR handbook</span>
         <h1>Welcome. This is your handbook for life and work at Algatech.</h1>
         <p class="lead">
           This handbook is put together for you by the <strong>HR team at Centre Algatech</strong> and is meant for new and current colleagues. You'll find answers to most of your questions here. We'll keep adding more topics over time. If anything is unclear, just get in touch.
@@ -1086,7 +1081,7 @@
         <a class="toc-card" href="#en-culture"><span class="toc-icon" aria-hidden="true">🧪</span><span>Lab culture</span></a>
         <a class="toc-card" href="#en-practical"><span class="toc-icon" aria-hidden="true">🛒</span><span>Practical info</span></a>
         <a class="toc-card" href="#en-life"><span class="toc-icon" aria-hidden="true">🌿</span><span>Life in Třeboň</span></a>
-        <a class="toc-card" href="#en-ask"><span class="toc-icon" aria-hidden="true">💬</span><span>Ask HR a question</span></a>
+        <a class="toc-card cta" href="#en-ask"><span class="toc-icon" aria-hidden="true">💬</span><span>Ask HR a question — we're happy to help</span></a>
       </div>
     </nav>
 
