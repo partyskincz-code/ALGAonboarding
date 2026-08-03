@@ -410,12 +410,45 @@
     .hero-caption { position: absolute; left: 14px; bottom: 12px; z-index: 3; background: rgba(23,40,12,0.60); color: #fff; padding: 5px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; backdrop-filter: blur(3px); }
     @media (max-width: 720px) { .hero-photos { aspect-ratio: 2.3 / 1; } }
     @media (prefers-reduced-motion: reduce) { .hero-slide { animation: none; } .hero-slide-1 { opacity: 1; } }
+
+    /* ===== CEITEC-style premium hero + header ===== */
+    .topbar { position: fixed; top:0; left:0; right:0; z-index:60; background: transparent; backdrop-filter:none; border-bottom:1px solid transparent; box-shadow:none; transition: background .3s ease, box-shadow .3s ease, border-color .3s ease; }
+    .topbar.scrolled { background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); border-bottom:1px solid var(--line); box-shadow:0 6px 20px rgba(30,45,10,0.06); }
+    .brand { color:#fff; gap:11px; align-items:center; }
+    .topbar.scrolled .brand { color: var(--ink); }
+    .brand-mark { width:30px; height:30px; flex-shrink:0; }
+    .brand-word { font-weight:800; letter-spacing:.17em; font-size:1.02rem; }
+    .lang-switch { background: rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.4); }
+    .lang-switch button { color: rgba(255,255,255,0.92); }
+    .lang-switch button.active { background:#fff; color: var(--ink); }
+    .topbar.scrolled .lang-switch { background: var(--green-soft); border-color: var(--line); }
+    .topbar.scrolled .lang-switch button { color: var(--muted); }
+    .topbar.scrolled .lang-switch button.active { background:#fff; color: var(--ink); }
+
+    .hero { position:relative; min-height:92vh; display:flex; align-items:flex-end; overflow:hidden; background:#10230a; border-bottom:0; }
+    .hero-media { position:absolute; inset:0; z-index:0; }
+    .hero-media .hero-slide { position:absolute; inset:0; background-size:cover; background-position:center; opacity:0; animation:heroFade 21s infinite; }
+    .hero-slide-1 { animation-delay:0s; } .hero-slide-2 { animation-delay:7s; } .hero-slide-3 { animation-delay:14s; }
+    @keyframes heroFade { 0%{opacity:0} 3%{opacity:1} 30%{opacity:1} 33%{opacity:0} 100%{opacity:0} }
+    .hero-scrim { position:absolute; inset:0; z-index:1; background: linear-gradient(90deg, rgba(9,18,5,0.88) 0%, rgba(9,18,5,0.55) 44%, rgba(9,18,5,0.12) 100%), linear-gradient(0deg, rgba(9,18,5,0.85) 0%, rgba(9,18,5,0) 46%); }
+    .hero-net { position:absolute; inset:0; z-index:2; width:100%; height:100%; color: rgba(255,255,255,0.5); opacity:.5; }
+    .hero-inner { position:relative; z-index:3; width:100%; max-width: var(--max); margin:0 auto; padding: 0 20px 9vh; }
+    .hero-eyebrow { display:inline-block; color: var(--green-light); font-weight:800; letter-spacing:.15em; text-transform:uppercase; font-size:.8rem; margin-bottom:20px; }
+    .hero .hero-inner h1 { color:#fff; font-size: clamp(2.4rem, 5.4vw, 4.6rem); line-height:1.03; letter-spacing:-0.022em; font-weight:800; margin:0 0 22px; max-width: 16ch; }
+    .hero-lead { color: rgba(255,255,255,0.9); font-size:1.13rem; line-height:1.6; max-width: 640px; margin:0; }
+    .hero-lead strong { color:#fff; }
+    .hero-index { position:absolute; right:30px; bottom:9vh; z-index:3; display:flex; flex-direction:column; gap:13px; }
+    .hero-index i { width:9px; height:9px; border-radius:50%; background: rgba(255,255,255,0.35); animation: heroDot 21s infinite; }
+    .hero-index i:nth-child(1){animation-delay:0s} .hero-index i:nth-child(2){animation-delay:7s} .hero-index i:nth-child(3){animation-delay:14s}
+    @keyframes heroDot { 0%,29%{ background: var(--green-light); box-shadow:0 0 0 4px rgba(166,217,92,0.22);} 33%,100%{ background: rgba(255,255,255,0.35); box-shadow:none;} }
+    @media (max-width:760px){ .hero-net,.hero-index{display:none} .hero{min-height:88vh} .hero .hero-inner h1{font-size:2.3rem} }
+    @media (prefers-reduced-motion: reduce){ .hero-media .hero-slide{animation:none} .hero-slide-1{opacity:1} .hero-index i{animation:none} }
   </style>
 </head>
 <body>
   <div class="topbar" id="top">
     <nav class="nav">
-      <a class="brand" href="#top" aria-label="ALGATECH"><img class="brand-img" src="data:image/png;base64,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" alt="ALGATECH — Centrum řasových biotechnologií"></a>
+      <a class="brand" href="#top" aria-label="ALGATECH — Centrum řasových biotechnologií"><svg class="brand-mark" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><circle cx="17.0" cy="4.0" r="2.35"/><circle cx="23.5" cy="5.7" r="1.95"/><circle cx="28.3" cy="10.5" r="1.95"/><circle cx="30.0" cy="17.0" r="1.95"/><circle cx="28.3" cy="23.5" r="2.35"/><circle cx="23.5" cy="28.3" r="1.95"/><circle cx="17.0" cy="30.0" r="1.95"/><circle cx="10.5" cy="28.3" r="1.95"/><circle cx="5.7" cy="23.5" r="2.35"/><circle cx="4.0" cy="17.0" r="1.95"/><circle cx="5.7" cy="10.5" r="1.95"/><circle cx="10.5" cy="5.7" r="1.95"/></svg><span class="brand-word">ALGATECH</span></a>
       <div class="lang-switch" aria-label="Language / Jazyk">
         <button type="button" id="btn-cs" aria-pressed="false">CZ</button>
         <button type="button" id="btn-en" class="active" aria-pressed="true">EN</button>
@@ -425,20 +458,19 @@
 
   <div id="lang-cs" class="lang-root">
   <header class="hero" id="cs-top">
-    <div class="hero-wrap">
-      <div>
-        <h1>Vítejte. Toto je vaše příručka pro život a práci v Algatechu.</h1>
-        <p class="lead">
-          Tuto příručku pro vás připravuje <strong>HR tým Centra Algatech</strong> a je určena pro nové i stávající kolegy. Najdete tu odpovědi na většinu vašich dotazů. Postupně budeme přidávat další témata. Cokoli vám není jasné, klidně napište.
-        </p>
-      </div>
-      <div class="hero-photos">
-        <div class="hero-slide hero-slide-1"></div>
-        <div class="hero-slide hero-slide-2"></div>
-        <div class="hero-slide hero-slide-3"></div>
-        <span class="hero-caption">Centrum Algatech · Třeboň</span>
-      </div>
+    <div class="hero-media" aria-hidden="true">
+      <div class="hero-slide hero-slide-1"></div>
+      <div class="hero-slide hero-slide-2"></div>
+      <div class="hero-slide hero-slide-3"></div>
+      <div class="hero-scrim"></div>
+      <svg class="hero-net" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="currentColor" stroke-width="1" fill="none" opacity="0.55"><line x1="250" y1="250" x2="90" y2="330"/><line x1="430" y1="320" x2="600" y2="260"/><line x1="90" y1="330" x2="300" y2="430"/><line x1="980" y1="110" x2="1120" y2="220"/><line x1="640" y1="80" x2="820" y2="160"/><line x1="250" y1="250" x2="300" y2="430"/><line x1="520" y1="470" x2="300" y2="430"/><line x1="120" y1="90" x2="300" y2="60"/><line x1="430" y1="320" x2="300" y2="430"/><line x1="300" y1="60" x2="470" y2="140"/><line x1="760" y1="360" x2="900" y2="430"/><line x1="470" y1="140" x2="600" y2="260"/><line x1="1010" y1="300" x2="900" y2="430"/><line x1="600" y1="260" x2="760" y2="360"/><line x1="640" y1="80" x2="600" y2="260"/><line x1="430" y1="320" x2="520" y2="470"/><line x1="120" y1="90" x2="250" y2="250"/><line x1="820" y1="160" x2="980" y2="110"/><line x1="1010" y1="300" x2="1120" y2="220"/><line x1="470" y1="140" x2="640" y2="80"/></g><g fill="currentColor" opacity="0.8"><circle cx="120" cy="90" r="5"/><circle cx="300" cy="60" r="3.4"/><circle cx="470" cy="140" r="3.4"/><circle cx="250" cy="250" r="5"/><circle cx="90" cy="330" r="3.4"/><circle cx="430" cy="320" r="3.4"/><circle cx="640" cy="80" r="5"/><circle cx="600" cy="260" r="3.4"/><circle cx="820" cy="160" r="3.4"/><circle cx="760" cy="360" r="5"/><circle cx="980" cy="110" r="3.4"/><circle cx="1010" cy="300" r="3.4"/><circle cx="1120" cy="220" r="5"/><circle cx="900" cy="430" r="3.4"/><circle cx="520" cy="470" r="3.4"/><circle cx="300" cy="430" r="5"/></g></svg>
     </div>
+    <div class="hero-inner">
+      <span class="hero-eyebrow">Příručka HR · Centrum Algatech</span>
+      <h1>Vítejte. Toto je vaše příručka pro život a práci v Algatechu.</h1>
+      <p class="hero-lead">Tuto příručku pro vás připravuje <strong>HR tým Centra Algatech</strong> a je určena pro nové i stávající kolegy. Najdete tu odpovědi na většinu vašich dotazů. Postupně budeme přidávat další témata. Cokoli vám není jasné, klidně napište.</p>
+    </div>
+    <div class="hero-index" aria-hidden="true"><i></i><i></i><i></i></div>
   </header>
 
   <main>
@@ -993,20 +1025,19 @@
   </div>
   <div id="lang-en" class="lang-root">
   <header class="hero" id="en-top">
-    <div class="hero-wrap">
-      <div>
-        <h1>Welcome. This is your handbook for life and work at Algatech.</h1>
-        <p class="lead">
-          This handbook is put together for you by the <strong>HR team at Centre Algatech</strong> and is meant for new and current colleagues. You'll find answers to most of your questions here. We'll keep adding more topics over time. If anything is unclear, just get in touch.
-        </p>
-      </div>
-      <div class="hero-photos">
-        <div class="hero-slide hero-slide-1"></div>
-        <div class="hero-slide hero-slide-2"></div>
-        <div class="hero-slide hero-slide-3"></div>
-        <span class="hero-caption">Centrum Algatech · Třeboň</span>
-      </div>
+    <div class="hero-media" aria-hidden="true">
+      <div class="hero-slide hero-slide-1"></div>
+      <div class="hero-slide hero-slide-2"></div>
+      <div class="hero-slide hero-slide-3"></div>
+      <div class="hero-scrim"></div>
+      <svg class="hero-net" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="currentColor" stroke-width="1" fill="none" opacity="0.55"><line x1="250" y1="250" x2="90" y2="330"/><line x1="430" y1="320" x2="600" y2="260"/><line x1="90" y1="330" x2="300" y2="430"/><line x1="980" y1="110" x2="1120" y2="220"/><line x1="640" y1="80" x2="820" y2="160"/><line x1="250" y1="250" x2="300" y2="430"/><line x1="520" y1="470" x2="300" y2="430"/><line x1="120" y1="90" x2="300" y2="60"/><line x1="430" y1="320" x2="300" y2="430"/><line x1="300" y1="60" x2="470" y2="140"/><line x1="760" y1="360" x2="900" y2="430"/><line x1="470" y1="140" x2="600" y2="260"/><line x1="1010" y1="300" x2="900" y2="430"/><line x1="600" y1="260" x2="760" y2="360"/><line x1="640" y1="80" x2="600" y2="260"/><line x1="430" y1="320" x2="520" y2="470"/><line x1="120" y1="90" x2="250" y2="250"/><line x1="820" y1="160" x2="980" y2="110"/><line x1="1010" y1="300" x2="1120" y2="220"/><line x1="470" y1="140" x2="640" y2="80"/></g><g fill="currentColor" opacity="0.8"><circle cx="120" cy="90" r="5"/><circle cx="300" cy="60" r="3.4"/><circle cx="470" cy="140" r="3.4"/><circle cx="250" cy="250" r="5"/><circle cx="90" cy="330" r="3.4"/><circle cx="430" cy="320" r="3.4"/><circle cx="640" cy="80" r="5"/><circle cx="600" cy="260" r="3.4"/><circle cx="820" cy="160" r="3.4"/><circle cx="760" cy="360" r="5"/><circle cx="980" cy="110" r="3.4"/><circle cx="1010" cy="300" r="3.4"/><circle cx="1120" cy="220" r="5"/><circle cx="900" cy="430" r="3.4"/><circle cx="520" cy="470" r="3.4"/><circle cx="300" cy="430" r="5"/></g></svg>
     </div>
+    <div class="hero-inner">
+      <span class="hero-eyebrow">HR handbook · Centre Algatech</span>
+      <h1>Welcome. This is your handbook for life and work at Algatech.</h1>
+      <p class="hero-lead">This handbook is put together for you by the <strong>HR team at Centre Algatech</strong> and is meant for new and current colleagues. You'll find answers to most of your questions here. We'll keep adding more topics over time. If anything is unclear, just get in touch.</p>
+    </div>
+    <div class="hero-index" aria-hidden="true"><i></i><i></i><i></i></div>
   </header>
 
   <main>
@@ -1717,5 +1748,14 @@
     })();
   </script>
 
+  <script>
+    (function(){
+      var bar=document.querySelector('.topbar');
+      function upd(){ if(!bar) return; bar.classList.toggle('scrolled', window.scrollY > window.innerHeight*0.78); }
+      window.addEventListener('scroll', upd, {passive:true});
+      window.addEventListener('resize', upd);
+      upd();
+    })();
+  </script>
 </body>
 </html>
