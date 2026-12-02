@@ -117,6 +117,7 @@ details[open]>summary:before{content:"▾ "}
   <nav class="tabs hide" id="adminNav">
     <a href="#/" data-t="list">Nástupy</a>
     <a href="#/ukoly" data-t="tasks">Úkoly</a>
+    <a href="#/prukazy" data-t="permits">Průkazy</a>
   </nav>
   <div class="sp"></div>
   <div class="langsw hide" id="langSw"><button data-l="en">EN</button><button data-l="cs">CZ</button></div>
@@ -200,10 +201,11 @@ async function boot() {
 window.addEventListener('hashchange', () => ROLE === 'admin' && route());
 function route() {
   const h = location.hash.slice(1) || '/';
-  document.querySelectorAll('#adminNav a').forEach(a => a.classList.toggle('on', (h.startsWith('/ukoly') ? 'tasks' : h === '/' ? 'list' : '') === a.dataset.t));
+  document.querySelectorAll('#adminNav a').forEach(a => a.classList.toggle('on', (h.startsWith('/ukoly') ? 'tasks' : h.startsWith('/prukazy') ? 'permits' : h === '/' ? 'list' : '') === a.dataset.t));
   if (h.startsWith('/p/')) return renderPerson(h.slice(3));
   if (h === '/novy') return renderNew();
   if (h.startsWith('/ukoly')) return renderTasks();
+  if (h.startsWith('/prukazy')) return renderPermits();
   return renderList();
 }
 $('#logoutBtn').onclick = async () => { await api('POST', '/api/logout'); location.hash = ''; boot(); };
@@ -255,7 +257,7 @@ async function renderList() {
 
   app.innerHTML = `<main class="wrap">
     <div class="row"><div><h1>Nástupy</h1><p class="muted" style="margin:0">Přehled všech onboardingů a jejich stavu.</p></div><div class="sp"></div>
-      <a class="btn" href="/api/export">Export CSV</a><a class="btn pri" href="#/novy">+ Nový nástup</a></div>
+      <button class="btn" id="impPpv">Nahrát zkušebky (Excel)</button><a class="btn" href="/api/export">Export CSV</a><a class="btn pri" href="#/novy">+ Nový nástup</a></div>
     <div class="grid tiles">
       <div class="card tile"><div class="muted">Probíhající nástupy</div><div class="n">${running.length}</div></div>
       <div class="card tile"><div class="muted">Před nástupem</div><div class="n">${upcoming}</div></div>
@@ -282,6 +284,7 @@ async function renderList() {
   app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTER = b.dataset.f; renderList(); });
   const q = $('#q'); q.oninput = () => { SEARCH = q.value; clearTimeout(q._t); q._t = setTimeout(() => { renderList().then(() => { const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 250); };
   app.querySelectorAll('tr[data-id]').forEach(r => r.onclick = () => location.hash = '#/p/' + r.dataset.id);
+  $('#impPpv').onclick = importPpvFlow;
 }
 
 // ================= Admin: all open tasks =================
@@ -509,6 +512,179 @@ function drawMe() {
     try { ME = await api('PATCH', '/api/me', { taskId: id, done: c.checked }); toast(L.saved + ' ✓'); drawMe(); } catch (e) { toast(e.message); c.checked = !c.checked; }
   });
   $('#fbs').onclick = async () => { try { ME = await api('PATCH', '/api/me', { feedback: $('#fb').value }); toast(L.sent); drawMe(); } catch (e) { toast(e.message); } };
+}
+
+// ================= Excel upload (zkušebky + průkazy) =================
+let _xlsxP = null;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  if (_xlsxP) return _xlsxP;
+  _xlsxP = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = res; s.onerror = () => rej(new Error('Nepodařilo se načíst knihovnu pro Excel.'));
+    document.head.appendChild(s);
+  });
+  return _xlsxP;
+}
+async function readSheet(file) {
+  await loadXLSX();
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+}
+function colmap(rows) {
+  const hdr = (rows[0] || []).map(h => String(h || '').trim().toLowerCase());
+  const find = (...names) => { for (const n of names) { const i = hdr.findIndex(h => h.includes(n)); if (i >= 0) return i; } return -1; };
+  return { hdr, find };
+}
+function pickFile(accept) {
+  return new Promise(res => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = accept || '.xlsx,.xls';
+    inp.onchange = () => res(inp.files[0] || null);
+    inp.click();
+  });
+}
+// "SURNAME GIVEN titul" (payroll) -> clean name. Drops academic titles, (…) and codes.
+const NAME_TITLES = new Set(['BC', 'BSC', 'MSC', 'MGR', 'ING', 'DR', 'MUDR', 'MVDR', 'JUDR', 'RNDR', 'PHDR', 'PAEDDR', 'THDR', 'PHD', 'CSC', 'DRSC', 'DSC', 'DIS', 'MBA', 'PROF', 'DOC', 'LLM']);
+function cleanName(raw) {
+  const s = String(raw || '').replace(/\(.*$/, '').trim();
+  const toks = s.split(/\s+/).filter(Boolean);
+  const kept = toks.filter(t => {
+    if (/[0-9]/.test(t)) return false;          // staff codes
+    if (t.includes('.')) return false;          // Ph.D., rer., nat., Dr.
+    if (NAME_TITLES.has(t.replace(/,/g, '').toUpperCase())) return false; // MSc, Ing, Mgr…
+    return /^[\p{L}][\p{L}'’-]*$/u.test(t);      // a real letter word (any alphabet)
+  });
+  const src = kept.length ? kept : toks;
+  const parts = src.map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  if (parts.length === 2) return parts[1] + ' ' + parts[0]; // Given Surname
+  return parts.join(' ');
+}
+function toISO(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date && !isNaN(v)) return `${v.getFullYear()}-${pad(v.getMonth() + 1)}-${pad(v.getDate())}`;
+  if (typeof v === 'number' && isFinite(v)) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; }
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{1,2})[.\/\s]+(\d{1,2})[.\/\s]+(\d{4})/); if (m) return `${m[3]}-${pad(+m[2])}-${pad(+m[1])}`;
+  const d = new Date(s); if (!isNaN(d)) return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return '';
+}
+
+// ----- Import zkušebky -> onboarding people -----
+async function importPpvFlow() {
+  const file = await pickFile(); if (!file) return;
+  let rows; try { toast('Čtu Excel…'); rows = await readSheet(file); } catch (e) { toast(e.message); return; }
+  const { find } = colmap(rows);
+  const iName = find('zaměstnanec', 'jméno', 'jmeno', 'name');
+  const iStart = find('začátek', 'zacatek', 'nástup', 'nastup', 'datum', 'start');
+  const out = [];
+  for (let r = 1; r < rows.length; r++) {
+    const row = rows[r]; if (!row) continue;
+    const rawName = iName >= 0 ? row[iName] : row[0];
+    const name = cleanName(rawName);
+    if (!name) continue;
+    out.push({ name, startDate: toISO(iStart >= 0 ? row[iStart] : ''), raw: String(rawName || '').trim() });
+  }
+  if (!out.length) { toast('V souboru nejsou žádné řádky k importu.'); return; }
+  renderPpvPreview(out);
+}
+function renderPpvPreview(rows) {
+  document.title = 'Import zkušebek · Onboarding';
+  const valid = rows.filter(r => r.startDate).length;
+  app.innerHTML = `<main class="wrap"><a href="#/" class="muted">← Nástupy</a>
+    <h1 style="margin-top:8px">Import zkušebek</h1>
+    <p class="muted">Zkontrolujte načtené řádky. Každému se založí onboarding s checklistem. Jména i původ pak upravíte u konkrétního člověka. Lidé, kteří už v přehledu jsou (podle jména), se přeskočí.</p>
+    <div class="card"><div class="row" style="margin-bottom:12px">
+      <label class="f" style="max-width:300px;margin:0">Původ (pro všechny z tohoto souboru)
+        <select id="impOrigin"><option value="noneu" selected>Mimo EU (vízum / karta)</option><option value="eu">EU / EHP / Švýcarsko</option><option value="cz">Česko</option></select></label>
+      <div class="sp"></div><span class="muted">${valid} z ${rows.length} řádků s platným datem</span></div>
+      <table><thead><tr><th>Jméno (upravené)</th><th>Datum nástupu</th><th class="hide-m">Původní zápis</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td class="${r.startDate ? '' : 'red-t'}">${r.startDate ? fmt(r.startDate) : '⚠ chybí datum'}</td><td class="hide-m muted" style="font-size:13px">${esc(r.raw)}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="row" style="margin-top:16px"><button class="btn pri" id="impGo"${valid ? '' : ' disabled'}>Založit ${valid} nástupů</button><a class="btn" href="#/">Zrušit</a><span class="err" id="impErr"></span></div>
+      <p class="muted" style="font-size:13px;margin-top:10px">Původ se dá nastavit jen jeden pro celý soubor. Pokud jsou v něm lidé z EU i mimo EU, naimportujte je nadvakrát, nebo původ opravte u jednotlivců po importu.</p>
+    </div></main>`;
+  $('#impGo').onclick = async () => {
+    const origin = $('#impOrigin').value;
+    const payload = { origin, rows: rows.filter(r => r.startDate).map(r => ({ name: r.name, startDate: r.startDate })) };
+    if (!payload.rows.length) { $('#impErr').textContent = 'Žádný řádek nemá platné datum nástupu.'; return; }
+    $('#impGo').disabled = true;
+    try {
+      const res = await api('POST', '/api/import-ppv', payload);
+      toast(`Založeno ${res.created}${res.skipped && res.skipped.length ? ', přeskočeno ' + res.skipped.length : ''} ✓`);
+      location.hash = '#/'; renderList();
+    } catch (e) { $('#impErr').textContent = e.message; $('#impGo').disabled = false; }
+  };
+}
+
+// ----- Průkazy pobytu (druhý přehled pro HR) -----
+const permitDays = u => u ? diffDays(u, todayStr()) : null;
+function permitTable(items) {
+  if (!items.length) return '<p class="muted" style="padding:16px 0">Zatím žádné průkazy. Nahrajte soubor tlačítkem „Nahrát průkazy".</p>';
+  return `<table><thead><tr><th>Zaměstnanec</th><th class="hide-m">Průkaz</th><th>Číslo</th><th>Platnost do</th><th>Zbývá</th><th class="hide-m">Poznámka</th></tr></thead><tbody>
+  ${items.map(it => { const d = permitDays(it.until);
+    const pill = d == null ? '<span class="muted">—</span>' : d < 0 ? '<span class="pill red">🔴 propadlo</span>' : d <= 60 ? `<span class="pill red">🔴 ${d} dní</span>` : d <= 120 ? `<span class="pill warn">${d} dní</span>` : `<span class="pill green">${d} dní</span>`;
+    return `<tr><td><b>${esc(it.name)}</b></td><td class="hide-m">${esc(it.kind || '')}</td><td>${esc(it.number || '')}</td><td class="${d != null && d <= 60 ? 'red-t' : ''}">${it.until ? fmt(it.until) : '—'}</td><td>${pill}</td><td class="hide-m muted" style="font-size:13px">${esc(it.note || '')}</td></tr>`; }).join('')}
+  </tbody></table>`;
+}
+async function renderPermits() {
+  document.title = 'Průkazy · Onboarding';
+  app.innerHTML = `<main class="wrap"><p class="muted">Načítám…</p></main>`;
+  let data; try { data = await api('GET', '/api/permits'); } catch (e) { app.innerHTML = `<main class="wrap"><p>${esc(e.message)}</p></main>`; return; }
+  const items = (data.items || []).slice().sort((a, b) => (a.until || '9999').localeCompare(b.until || '9999'));
+  const soon = items.filter(it => { const d = permitDays(it.until); return d != null && d <= 60; }).length;
+  const y120 = items.filter(it => { const d = permitDays(it.until); return d != null && d > 60 && d <= 120; }).length;
+  app.innerHTML = `<main class="wrap">
+    <div class="row"><div><h1>Průkazy pobytu</h1><p class="muted" style="margin:0">Přehled končících povolení k pobytu a občanských průkazů, seřazený podle platnosti.</p></div><div class="sp"></div>
+      <button class="btn pri" id="impPermits">Nahrát průkazy (Excel)</button></div>
+    <div class="grid tiles">
+      <div class="card tile ${soon ? 'red' : ''}"><div class="muted">${soon ? '🔴 ' : ''}Končí do 60 dní</div><div class="n">${soon}</div></div>
+      <div class="card tile"><div class="muted">Končí do 120 dní</div><div class="n">${y120}</div></div>
+      <div class="card tile"><div class="muted">Celkem průkazů</div><div class="n">${items.length}</div></div>
+      <div class="card tile"><div class="muted">Poslední nahrání</div><div class="n" style="font-size:18px">${data.uploadedAt ? fmt(data.uploadedAt.slice(0, 10)) : '—'}</div></div>
+    </div>
+    <div class="card">${permitTable(items)}</div>
+    <p class="muted" style="font-size:13px;margin-top:14px">Data jen pro HR, uložená v EU. Nahráním nového souboru nahradíte celý přehled.</p>
+  </main>`;
+  $('#impPermits').onclick = importPermitsFlow;
+}
+async function importPermitsFlow() {
+  const file = await pickFile(); if (!file) return;
+  let rows; try { toast('Čtu Excel…'); rows = await readSheet(file); } catch (e) { toast(e.message); return; }
+  const { find } = colmap(rows);
+  const iName = find('zaměstnanec', 'jméno', 'jmeno', 'name');
+  const iKind = find('průkaz', 'prukaz', 'doklad', 'typ');
+  const iNum = find('číslo', 'cislo', 'number');
+  const iUntil = find('platnost do', 'platnost', 'expir', 'konec');
+  const iNote = find('poznámka', 'poznamka', 'note');
+  const out = [];
+  for (let r = 1; r < rows.length; r++) {
+    const row = rows[r]; if (!row) continue;
+    const name = cleanName(iName >= 0 ? row[iName] : row[0]);
+    if (!name) continue;
+    out.push({ name, kind: String(iKind >= 0 ? row[iKind] : '').trim(), number: String(iNum >= 0 ? row[iNum] : '').trim(), until: toISO(iUntil >= 0 ? row[iUntil] : ''), note: String(iNote >= 0 ? row[iNote] : '').trim() });
+  }
+  if (!out.length) { toast('V souboru nejsou žádné řádky k importu.'); return; }
+  renderPermitsPreview(out);
+}
+function renderPermitsPreview(rows) {
+  const sorted = [...rows].sort((a, b) => (a.until || '9999').localeCompare(b.until || '9999'));
+  document.title = 'Import průkazů · Onboarding';
+  app.innerHTML = `<main class="wrap"><a href="#/prukazy" class="muted">← Průkazy</a>
+    <h1 style="margin-top:8px">Import průkazů pobytu</h1>
+    <p class="muted">Tímto nahradíte celý přehled průkazů tímto souborem. Zkontrolujte načtené řádky.</p>
+    <div class="card">${permitTable(sorted)}
+      <div class="row" style="margin-top:16px"><button class="btn pri" id="pGo">Nahradit přehled (${sorted.length})</button><a class="btn" href="#/prukazy">Zrušit</a><span class="err" id="pErr"></span></div>
+    </div></main>`;
+  $('#pGo').onclick = async () => {
+    $('#pGo').disabled = true;
+    try { await api('POST', '/api/permits', { rows: sorted }); toast('Přehled průkazů nahrán ✓'); location.hash = '#/prukazy'; renderPermits(); }
+    catch (e) { $('#pErr').textContent = e.message; $('#pGo').disabled = false; }
+  };
 }
 
 boot();
