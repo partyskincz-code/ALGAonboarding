@@ -1,0 +1,6 @@
+{
+  "name": "algatech-onboarding",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}

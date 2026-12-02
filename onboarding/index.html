@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Algatech · Onboarding</title>
+<style>
+:root{
+  --bg:#f5f9ec;--surface:#fff;--surface-warm:#f4f9e2;--ink:#17280c;--ink-soft:#3c5320;--muted:#74856a;
+  --line:#dce7c6;--line-soft:#edf3df;--green:#74b81a;--green-dark:#3f6410;--green-soft:#e9f5d2;
+  --gold:#c8a44a;--gold-soft:#faf3df;--red:#c0392b;--red-soft:#fdecea;--warn:#b86a00;--warn-soft:#fff5e5;
+  --shadow-sm:0 4px 12px rgba(30,45,10,.07);--radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter","Helvetica Neue",Arial,sans-serif}
+a{color:var(--green-dark)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+header.top .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.brand{font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand i{width:28px;height:28px;border-radius:9px;background:var(--green);display:inline-block}
+.brand span{color:var(--muted);font-weight:600}
+nav.tabs{display:flex;gap:4px;margin-left:12px}
+nav.tabs a{padding:8px 14px;border-radius:10px;text-decoration:none;color:var(--ink-soft);font-weight:600}
+nav.tabs a.on{background:var(--green-soft);color:var(--green-dark)}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--green)}
+.btn.pri{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
+.btn.pri:hover{background:#2f4b0b}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+.btn.danger{color:var(--red)}
+.btn.ghost{border-color:transparent;background:transparent}
+main{padding:28px 0 60px}
+h1{font-size:28px;letter-spacing:-.02em;margin:0 0 4px}
+h2{font-size:19px;margin:0 0 12px}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm)}
+.grid{display:grid;gap:16px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:18px 0 22px}
+.tile .n{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.tile.red .n{color:var(--red)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green-soft);border-color:var(--green)}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--ink-soft)}
+label.f>input,label.f>select,label.f>textarea{margin-top:4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--surface-warm)}
+.bar{height:8px;background:var(--line-soft);border-radius:99px;overflow:hidden;min-width:90px}
+.bar b{display:block;height:100%;background:var(--green)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--line-soft);color:var(--ink-soft);white-space:nowrap}
+.pill.green{background:var(--green-soft);color:var(--green-dark)}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.pill.gold{background:var(--gold-soft);color:#7a5c12}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.red-t{color:var(--red);font-weight:700}
+.phase{margin-top:22px}
+.phase h3{font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+.task{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:10px 14px;border:1px solid var(--line-soft);border-radius:12px;background:#fff;margin-bottom:8px;align-items:start}
+.task.done{background:#fbfdf6}
+.task.done .tt{text-decoration:line-through;color:var(--muted)}
+.task.na{opacity:.5}
+.task.over{border-color:#f1c2bc;background:#fffafa}
+.task .tt{font-weight:600}
+.task .sub{font-size:13px;color:var(--muted)}
+.task .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.task .side{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.task input[type=date]{width:auto;padding:3px 6px;font-size:13px}
+.chk{width:22px;height:22px;accent-color:var(--green-dark);margin-top:2px;cursor:pointer}
+.chk:disabled{cursor:default}
+.notebox{margin-top:8px}
+.notebox textarea{font-size:13px;min-height:54px}
+.access{background:var(--surface-warm);border:1px dashed var(--green);border-radius:14px;padding:16px}
+.code{font:700 20px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em}
+.center{min-height:calc(100vh - 60px);display:grid;place-items:center;padding:30px 20px}
+.login{max-width:420px;width:100%}
+.seg{display:flex;background:var(--line-soft);border-radius:12px;padding:4px;margin:16px 0}
+.seg button{flex:1;border:0;background:transparent;padding:8px;border-radius:9px;font-weight:600;cursor:pointer}
+.seg button.on{background:#fff;box-shadow:var(--shadow-sm)}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+details>summary{cursor:pointer;font-weight:700;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary:before{content:"▸ ";color:var(--muted)}
+details[open]>summary:before{content:"▾ "}
+.log{font-size:13px;max-height:280px;overflow:auto}
+.log div{padding:4px 0;border-bottom:1px solid var(--line-soft)}
+.hero{background:linear-gradient(135deg,#eaf6d4,#f9fcf1);border:1px solid var(--line);border-radius:22px;padding:28px}
+.info{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:18px 0}
+.info .k{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.info .v{font-weight:700;margin-top:2px}
+.langsw{display:flex;gap:4px}
+.langsw button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
+.langsw button.on{background:var(--green-dark);color:#fff;border-color:var(--green-dark)}
+.hide{display:none!important}
+@media (max-width:760px){
+  nav.tabs{margin-left:0}
+  .brand span{display:none}
+  .task{grid-template-columns:28px 1fr}
+  .task .side{grid-column:2;align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+  .hide-m{display:none}
+  td,th{padding:8px 6px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/onboarding"><i></i>Algatech <span>· Onboarding</span></a>
+  <nav class="tabs hide" id="adminNav">
+    <a href="#/" data-t="list">Nástupy</a>
+    <a href="#/ukoly" data-t="tasks">Úkoly</a>
+  </nav>
+  <div class="sp"></div>
+  <div class="langsw hide" id="langSw"><button data-l="en">EN</button><button data-l="cs">CZ</button></div>
+  <a class="btn ghost hide-m" href="/" id="handbookLink">HR příručka</a>
+  <button class="btn hide" id="logoutBtn">Odhlásit</button>
+</div></header>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ================= Utilities =================
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+async function api(method, url, data) {
+  const r = await fetch(url, { method, headers: data ? { 'Content-Type': 'application/json' } : (method !== 'GET' ? { 'Content-Type': 'application/json' } : {}), body: data ? JSON.stringify(data) : (method !== 'GET' ? '{}' : undefined), credentials: 'same-origin' });
+  const ct = r.headers.get('content-type') || '';
+  const j = ct.includes('json') ? await r.json() : null;
+  if (r.status === 401 && !url.includes('/login')) { boot(); throw new Error('unauth'); }
+  if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+  return j;
+}
+const pad = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+function addDays(ds, n) { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function diffDays(a, b) { return Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 864e5); }
+function fmt(ds, lang = 'cs') { if (!ds) return ''; const d = new Date(ds + 'T12:00:00'); return d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'cs-CZ', { day: 'numeric', month: 'short', year: 'numeric' }); }
+const dueOf = (p, t) => t.due || addDays(p.startDate, t.offset);
+const PHASES = [
+  { id: 'pre', cs: 'Před nástupem', en: 'Before you start' },
+  { id: 'd1', cs: 'První den', en: 'First day' },
+  { id: 'w1', cs: 'První týden', en: 'First week' },
+  { id: 'm1', cs: 'První měsíc', en: 'First month' },
+  { id: 'm3', cs: 'Do konce 3. měsíce', en: 'By the end of month 3' },
+];
+const ORIGIN = { cz: 'CZ', eu: 'EU', noneu: 'mimo EU' };
+const TYPES = ['HPP', 'DPP / DPČ', 'Postdok', 'Doktorand/ka', 'Stážista/ka', 'Hostující vědec/kyně'];
+const HR = {
+  jana: { name: 'Jana Budínová', role: { cs: 'HR pro zahraniční kolegy', en: 'HR for international colleagues' }, mail: 'budinova@alga.cz', tel: '+420 724 874 274' },
+  marketa: { name: 'Markéta Stefanová', role: { cs: 'HR pro české zaměstnance', en: 'HR for Czech employees' }, mail: 'stefanova@alga.cz', tel: '+420 384 340 415' },
+};
+const ownerOf = (p, t) => t.owner === 'HR' ? (p.origin === 'cz' ? 'Markéta' : 'Jana') : t.owner;
+function ownerEn(o) {
+  return o.replace('Nováček', 'You').replace('Vedoucí', 'Supervisor').replace('vedoucí', 'supervisor').replace('administrativa', 'admin office')
+    .replace('Bezpečnostní technik', 'Safety officer').replace('Vrátnice', 'Reception').replace('Markéta', 'Markéta (HR)').replace('Jana', 'Jana (HR)')
+    .replace(' + HR', ' + HR (HR)').replace('(HR) (HR)', '(HR)');
+}
+function stats(p) {
+  const t0 = todayStr(), act = p.tasks.filter(t => t.status !== 'na');
+  const done = act.filter(t => t.status === 'done').length;
+  const open = act.filter(t => t.status === 'open').sort((a, b) => dueOf(p, a).localeCompare(dueOf(p, b)));
+  const over = open.filter(t => dueOf(p, t) < t0);
+  return { total: act.length, done, pct: act.length ? Math.round(done / act.length * 100) : 0, over, next: open[0], open };
+}
+function personState(p) {
+  if (p.archived) return ['Archiv', ''];
+  const s = stats(p), d = diffDays(p.startDate, todayStr());
+  if (s.total && s.done === s.total) return ['Dokončeno', 'green'];
+  if (d > 0) return [`Nástup za ${d} ${d === 1 ? 'den' : d < 5 ? 'dny' : 'dní'}`, 'gold'];
+  return [`Den ${-d + 1}`, ''];
+}
+
+// ================= Boot / routing =================
+let ROLE = null, CACHE = [];
+async function boot() {
+  const k = new URLSearchParams(location.search).get('k');
+  if (k) {
+    history.replaceState(null, '', location.pathname);
+    try { await api('POST', '/api/login', { code: k }); } catch (e) { return renderLogin('code', e.message); }
+  }
+  let s; try { s = await api('GET', '/api/session'); } catch { s = { role: null }; }
+  ROLE = s.role;
+  $('#logoutBtn').classList.toggle('hide', !ROLE);
+  $('#adminNav').classList.toggle('hide', ROLE !== 'admin');
+  $('#langSw').classList.toggle('hide', ROLE !== 'nh');
+  if (!ROLE) return renderLogin();
+  if (ROLE === 'nh') return renderMe();
+  route();
+}
+window.addEventListener('hashchange', () => ROLE === 'admin' && route());
+function route() {
+  const h = location.hash.slice(1) || '/';
+  document.querySelectorAll('#adminNav a').forEach(a => a.classList.toggle('on', (h.startsWith('/ukoly') ? 'tasks' : h === '/' ? 'list' : '') === a.dataset.t));
+  if (h.startsWith('/p/')) return renderPerson(h.slice(3));
+  if (h === '/novy') return renderNew();
+  if (h.startsWith('/ukoly')) return renderTasks();
+  return renderList();
+}
+$('#logoutBtn').onclick = async () => { await api('POST', '/api/logout'); location.hash = ''; boot(); };
+
+// ================= Login =================
+function renderLogin(mode = 'code', err = '') {
+  document.title = 'Algatech · Onboarding';
+  app.innerHTML = `<div class="center"><div class="card login">
+    <h1>Welcome / Vítejte</h1>
+    <p class="muted">Personal onboarding for new colleagues at Centre Algatech.<br>Osobní onboarding pro nové kolegy v Centru Algatech.</p>
+    <div class="seg"><button data-m="code">New colleague / Nový kolega</button><button data-m="admin">HR</button></div>
+    <form id="lf">
+      <div data-p="code"><label class="f">Access code / Přístupový kód<input type="text" name="code" autocomplete="one-time-code" placeholder="XXXXX-XXXXX" autocapitalize="characters"></label>
+        <p class="muted" style="font-size:13px">You received the code or a personal link from HR. / Kód nebo osobní odkaz vám poslalo HR.</p></div>
+      <div data-p="admin"><label class="f">Heslo<input type="password" name="password" autocomplete="current-password"></label></div>
+      <div class="err" id="lerr">${esc(err)}</div>
+      <button class="btn pri" style="width:100%;margin-top:6px">Sign in / Přihlásit</button>
+    </form></div></div>`;
+  const set = m => { mode = m; app.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); app.querySelectorAll('[data-p]').forEach(d => d.classList.toggle('hide', d.dataset.p !== m)); (app.querySelector(`[data-p=${m}] input`)).focus(); };
+  app.querySelectorAll('.seg button').forEach(b => b.onclick = () => set(b.dataset.m));
+  set(mode);
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const f = e.target;
+    try { await api('POST', '/api/login', mode === 'admin' ? { password: f.password.value } : { code: f.code.value }); boot(); }
+    catch (er) { $('#lerr').textContent = er.message; }
+  };
+}
+
+// ================= Admin: list =================
+let FILTER = 'active', SEARCH = '';
+async function renderList() {
+  document.title = 'Nástupy · Onboarding';
+  app.innerHTML = `<main class="wrap"><p class="muted">Načítám…</p></main>`;
+  CACHE = await api('GET', '/api/people');
+  const t0 = todayStr();
+  const active = CACHE.filter(p => !p.archived);
+  const running = active.filter(p => { const s = stats(p); return s.done < s.total; });
+  const overAll = active.reduce((n, p) => n + stats(p).over.length, 0);
+  const week = active.reduce((n, p) => n + stats(p).open.filter(t => { const d = dueOf(p, t); return d >= t0 && d <= addDays(t0, 7); }).length, 0);
+  const upcoming = active.filter(p => p.startDate > t0).length;
+  const rows = CACHE.filter(p => {
+    const s = stats(p);
+    if (FILTER === 'active' && (p.archived || (s.total && s.done === s.total))) return false;
+    if (FILTER === 'done' && (p.archived || s.done < s.total)) return false;
+    if (FILTER === 'archived' && !p.archived) return false;
+    const q = SEARCH.toLowerCase();
+    return !q || [p.name, p.position, p.lab, p.supervisor, p.email].join(' ').toLowerCase().includes(q);
+  }).sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+  app.innerHTML = `<main class="wrap">
+    <div class="row"><div><h1>Nástupy</h1><p class="muted" style="margin:0">Přehled všech onboardingů a jejich stavu.</p></div><div class="sp"></div>
+      <a class="btn" href="/api/export">Export CSV</a><a class="btn pri" href="#/novy">+ Nový nástup</a></div>
+    <div class="grid tiles">
+      <div class="card tile"><div class="muted">Probíhající nástupy</div><div class="n">${running.length}</div></div>
+      <div class="card tile"><div class="muted">Před nástupem</div><div class="n">${upcoming}</div></div>
+      <div class="card tile ${overAll ? 'red' : ''}"><div class="muted">${overAll ? '🔴 ' : ''}Úkoly po termínu</div><div class="n">${overAll}</div></div>
+      <div class="card tile"><div class="muted">Úkoly na příštích 7 dní</div><div class="n">${week}</div></div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <div class="seg" style="margin:0;max-width:420px;flex:1">
+          ${[['active', 'Probíhající'], ['done', 'Dokončené'], ['archived', 'Archiv'], ['all', 'Vše']].map(([k, l]) => `<button data-f="${k}" class="${FILTER === k ? 'on' : ''}">${l}</button>`).join('')}
+        </div><div class="sp"></div>
+        <input type="text" id="q" placeholder="Hledat jméno, laboratoř…" value="${esc(SEARCH)}" style="max-width:260px">
+      </div>
+      ${rows.length ? `<table><thead><tr><th>Jméno</th><th>Nástup</th><th class="hide-m">Původ</th><th>Průběh</th><th>Po termínu</th><th class="hide-m">Další krok</th></tr></thead><tbody>
+      ${rows.map(p => { const s = stats(p), [st, cl] = personState(p); return `<tr class="click" data-id="${p.id}">
+        <td><b>${esc(p.name)}</b><div class="muted" style="font-size:13px">${esc([p.position, p.lab].filter(Boolean).join(' · ') || p.type)}</div></td>
+        <td>${fmt(p.startDate)}<div><span class="pill ${cl}">${st}</span></div></td>
+        <td class="hide-m"><span class="pill">${ORIGIN[p.origin]}</span></td>
+        <td><div class="bar"><b style="width:${s.pct}%"></b></div><div class="muted" style="font-size:12px">${s.done}/${s.total} · ${s.pct} %</div></td>
+        <td>${s.over.length ? `<span class="pill red">🔴 ${s.over.length}</span>` : '<span class="muted">0</span>'}</td>
+        <td class="hide-m" style="font-size:13px">${s.next ? `${esc(s.next.cs)}<div class="muted">${esc(ownerOf(p, s.next))} · ${fmt(dueOf(p, s.next))}</div>` : '<span class="muted">Vše hotovo</span>'}</td></tr>`; }).join('')}
+      </tbody></table>` : `<p class="muted" style="padding:20px 0">${CACHE.length ? 'Nic neodpovídá filtru.' : 'Zatím tu nikdo není. Začněte tlačítkem „+ Nový nástup“.'}</p>`}
+    </div></main>`;
+  app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTER = b.dataset.f; renderList(); });
+  const q = $('#q'); q.oninput = () => { SEARCH = q.value; clearTimeout(q._t); q._t = setTimeout(() => { renderList().then(() => { const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 250); };
+  app.querySelectorAll('tr[data-id]').forEach(r => r.onclick = () => location.hash = '#/p/' + r.dataset.id);
+}
+
+// ================= Admin: all open tasks =================
+let TOWNER = '', TONLYOVER = false;
+async function renderTasks() {
+  document.title = 'Úkoly · Onboarding';
+  CACHE = await api('GET', '/api/people');
+  const t0 = todayStr();
+  let items = [];
+  CACHE.filter(p => !p.archived).forEach(p => stats(p).open.forEach(t => items.push({ p, t, due: dueOf(p, t), owner: ownerOf(p, t) })));
+  const owners = [...new Set(items.map(i => i.owner))].sort();
+  items = items.filter(i => (!TOWNER || i.owner.includes(TOWNER)) && (!TONLYOVER || i.due < t0)).sort((a, b) => a.due.localeCompare(b.due));
+  app.innerHTML = `<main class="wrap"><h1>Úkoly</h1><p class="muted">Všechny otevřené úkoly napříč nástupy, seřazené podle termínu.</p>
+    <div class="card"><div class="row" style="margin-bottom:12px">
+      <select id="ow" style="max-width:260px"><option value="">Všichni odpovědní</option>${['Jana', 'Markéta', ...owners.filter(o => !['Jana', 'Markéta'].includes(o))].map(o => `<option ${o === TOWNER ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>
+      <label class="row" style="gap:6px"><input type="checkbox" id="ov" ${TONLYOVER ? 'checked' : ''}> jen po termínu</label>
+      <div class="sp"></div><span class="muted">${items.length} úkolů</span></div>
+    ${items.length ? `<table><thead><tr><th style="width:36px"></th><th>Termín</th><th>Úkol</th><th>Nováček</th><th class="hide-m">Odpovídá</th></tr></thead><tbody>
+    ${items.map(i => `<tr><td><input type="checkbox" class="chk" data-p="${i.p.id}" data-t="${i.t.id}"></td>
+      <td class="${i.due < t0 ? 'red-t' : ''}">${i.due < t0 ? '🔴 ' : ''}${fmt(i.due)}</td>
+      <td>${esc(i.t.cs)}${i.t.legal ? ' <span class="pill warn">ze zákona</span>' : ''}${i.t.nh ? ' <span class="pill gold">dělá nováček</span>' : ''}</td>
+      <td><a href="#/p/${i.p.id}">${esc(i.p.name)}</a></td><td class="hide-m">${esc(i.owner)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Žádné otevřené úkoly. 🎉</p>'}
+    </div></main>`;
+  $('#ow').onchange = e => { TOWNER = e.target.value; renderTasks(); };
+  $('#ov').onchange = e => { TONLYOVER = e.target.checked; renderTasks(); };
+  app.querySelectorAll('input.chk').forEach(c => c.onchange = async () => {
+    c.disabled = true;
+    try { await api('PATCH', '/api/task?id=' + c.dataset.p, { taskId: c.dataset.t, status: 'done' }); toast('Hotovo ✓'); renderTasks(); } catch (e) { toast(e.message); c.disabled = false; c.checked = false; }
+  });
+}
+
+// ================= Admin: new person =================
+function personForm(p = {}) {
+  return `<div class="form">
+    <label class="f">Jméno a příjmení *<input type="text" name="name" required value="${esc(p.name)}"></label>
+    <label class="f">E-mail<input type="email" name="email" value="${esc(p.email)}"></label>
+    <label class="f">Datum nástupu *<input type="date" name="startDate" required value="${esc(p.startDate)}"></label>
+    <label class="f">Původ *<select name="origin">${Object.entries({ cz: 'Česko', eu: 'EU / EHP / Švýcarsko', noneu: 'Mimo EU (vízum / karta)' }).map(([k, v]) => `<option value="${k}" ${p.origin === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="f">Jazyk stránky nováčka<select name="lang"><option value="en" ${p.lang !== 'cs' ? 'selected' : ''}>English</option><option value="cs" ${p.lang === 'cs' ? 'selected' : ''}>Čeština</option></select></label>
+    <label class="f">Typ úvazku<select name="type">${TYPES.map(t => `<option ${p.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label class="f">Pozice<input type="text" name="position" value="${esc(p.position)}"></label>
+    <label class="f">Laboratoř / oddělení<input type="text" name="lab" value="${esc(p.lab)}"></label>
+    <label class="f">Vedoucí<input type="text" name="supervisor" value="${esc(p.supervisor)}"></label>
+    <label class="f">Buddy<input type="text" name="buddy" value="${esc(p.buddy)}"></label>
+    <label class="f">Země<input type="text" name="country" value="${esc(p.country)}"></label>
+  </div>
+  <label class="f" style="margin-top:14px">Interní poznámka HR (nováček ji nevidí)<textarea name="notes" rows="3">${esc(p.notes)}</textarea></label>`;
+}
+const formData = f => Object.fromEntries(new FormData(f).entries());
+function renderNew() {
+  document.title = 'Nový nástup · Onboarding';
+  app.innerHTML = `<main class="wrap"><a href="#/" class="muted">← Nástupy</a><h1 style="margin-top:8px">Nový nástup</h1>
+    <p class="muted">Checklist se vytvoří automaticky podle původu (u kolegů mimo EU přibydou pobytové úkoly). Úkoly, které se člověka netýkají, pak označíte „netýká se“.</p>
+    <form class="card" id="nf">${personForm({ lang: 'en', type: 'HPP', origin: 'noneu' })}
+    <div class="row" style="margin-top:16px"><button class="btn pri">Založit a vytvořit checklist</button><span class="err" id="nerr"></span></div></form>
+    <p class="muted" style="font-size:13px;margin-top:14px">Ukládejte jen údaje potřebné pro nástup. Rodná čísla, čísla dokladů ani kopie dokumentů sem nepatří.</p></main>`;
+  $('#nf').onsubmit = async e => {
+    e.preventDefault();
+    try { const p = await api('POST', '/api/people', formData(e.target)); location.hash = '#/p/' + p.id; toast('Založeno ✓'); }
+    catch (er) { $('#nerr').textContent = er.message; }
+  };
+}
+
+// ================= Admin: person detail =================
+function inviteText(p, link) {
+  const first = p.name.split(' ')[0];
+  if (p.lang === 'cs') return {
+    subject: 'Vítejte v Centru Algatech: váš onboarding',
+    body: `Dobrý den, ${first},\n\ntěšíme se na Váš nástup ${fmt(p.startDate)}. Připravili jsme pro Vás osobní stránku, kde uvidíte, co Vás čeká před nástupem a v prvních týdnech, a co si můžete odškrtat sami:\n\n${link}\n\n(Pokud se Vás stránka zeptá na kód, zadejte: ${p.code})\n\nPraktické informace najdete také v HR příručce: https://welcometoalgatech.cz\n\nS pozdravem`,
+  };
+  return {
+    subject: 'Welcome to Centre Algatech: your onboarding',
+    body: `Dear ${first},\n\nWe are looking forward to welcoming you on ${fmt(p.startDate, 'en')}. We have prepared a personal page where you can see what happens before your arrival and during your first weeks, and tick off the steps that are up to you:\n\n${link}\n\n(If the page asks for a code, enter: ${p.code})\n\nYou will also find practical information in our HR handbook: https://welcometoalgatech.cz\n\nBest regards`,
+  };
+}
+async function renderPerson(id) {
+  let p;
+  try { p = await api('GET', '/api/person?id=' + encodeURIComponent(id)); } catch (e) { app.innerHTML = `<main class="wrap"><p>${esc(e.message)}</p><a href="#/">← zpět</a></main>`; return; }
+  document.title = p.name + ' · Onboarding';
+  const s = stats(p), [st, cl] = personState(p), t0 = todayStr();
+  const link = `${location.origin}/onboarding?k=${p.code}`;
+  const inv = inviteText(p, link);
+  const taskHtml = t => {
+    const due = dueOf(p, t), over = t.status === 'open' && due < t0;
+    return `<div class="task ${t.status} ${over ? 'over' : ''}" data-t="${t.id}">
+      <input type="checkbox" class="chk" ${t.status === 'done' ? 'checked' : ''} ${t.status === 'na' ? 'disabled' : ''} title="Hotovo">
+      <div><div class="tt">${esc(t.cs)}</div>${t.scs ? `<div class="sub">${esc(t.scs)}</div>` : ''}
+        <div class="meta"><span class="pill">${esc(ownerOf(p, t))}</span>${t.legal ? `<span class="pill warn" title="${esc(t.legal)}">ze zákona · ${esc(t.legal)}</span>` : ''}${t.nh ? '<span class="pill gold">odškrtává i nováček</span>' : ''}
+        ${t.status === 'done' ? `<span class="pill green">✓ ${t.doneAt ? fmt(t.doneAt.slice(0, 10)) : ''}${t.doneBy === 'nováček' ? ' · nováček' : ''}</span>` : ''}${t.status === 'na' ? '<span class="pill">netýká se</span>' : ''}${t.custom ? '<span class="pill">vlastní</span>' : ''}</div>
+        <div class="notebox ${t.note ? '' : 'hide'}"><textarea placeholder="Poznámka (interní)">${esc(t.note)}</textarea></div></div>
+      <div class="side">
+        ${over ? '<span class="red-t" style="font-size:13px">🔴 po termínu</span>' : ''}
+        <input type="date" value="${due}" class="due" title="Termín">
+        <button class="btn sm ghost note" title="Poznámka">✎</button>
+        <button class="btn sm na">${t.status === 'na' ? 'Obnovit' : 'Netýká se'}</button>
+        ${t.custom ? '<button class="btn sm ghost danger del" title="Smazat">✕</button>' : ''}
+        </div></div>`;
+  };
+  app.innerHTML = `<main class="wrap">
+    <a href="#/" class="muted">← Nástupy</a>
+    <div class="row" style="margin-top:8px;align-items:flex-start">
+      <div><h1>${esc(p.name)}</h1>
+        <div class="row" style="gap:6px"><span class="pill ${cl}">${st}</span><span class="pill">${ORIGIN[p.origin]}</span><span class="pill">${esc(p.type)}</span>
+        <span class="muted">${esc([p.position, p.lab].filter(Boolean).join(' · '))}</span></div></div>
+      <div class="sp"></div>
+      <div style="min-width:220px"><div class="bar"><b style="width:${s.pct}%"></b></div><div class="muted" style="font-size:13px;margin-top:4px">${s.done} z ${s.total} hotovo · ${s.pct} %${s.over.length ? ` · <span class="red-t">🔴 ${s.over.length} po termínu</span>` : ''}</div></div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:18px">
+      <div class="access">
+        <div class="row"><b>Přístup nováčka</b><div class="sp"></div><span class="muted" style="font-size:13px">${p.lastLogin ? 'naposledy přihlášen(a) ' + fmt(p.lastLogin.slice(0, 10)) : 'zatím se nepřihlásil(a)'}</span></div>
+        <div class="row" style="margin:10px 0"><span class="code">${esc(p.code)}</span></div>
+        <div class="row">
+          <button class="btn sm" id="cpLink">Kopírovat odkaz</button>
+          <a class="btn sm" href="mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent(inv.subject)}&body=${encodeURIComponent(inv.body)}">Připravit e-mail</a>
+          <button class="btn sm" id="regen">Nový kód</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin:8px 0 0">Odkaz přihlásí nováčka rovnou. Nový kód zneplatní ten starý i všechna přihlášení.</p>
+      </div>
+      <div class="card"><b>Kontakty k nástupu</b>
+        <div class="muted" style="font-size:14px;margin-top:6px">Nástup: <b style="color:var(--ink)">${fmt(p.startDate)}</b><br>Vedoucí: ${esc(p.supervisor || 'neuvedeno')}<br>Buddy: ${esc(p.buddy || 'neurčen')}<br>HR: ${p.origin === 'cz' ? 'Markéta' : 'Jana'}${p.email ? `<br>E-mail: <a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : ''}</div>
+        ${p.notes ? `<div style="margin-top:8px;font-size:14px;white-space:pre-wrap;background:var(--gold-soft);padding:8px 10px;border-radius:10px">${esc(p.notes)}</div>` : ''}
+      </div>
+    </div>
+
+    ${PHASES.map(ph => { const ts = p.tasks.filter(t => t.phase === ph.id).sort((a, b) => dueOf(p, a).localeCompare(dueOf(p, b))); if (!ts.length) return '';
+      const d = ts.filter(t => t.status !== 'open').length; return `<section class="phase"><h3>${ph.cs} <span class="pill ${d === ts.length ? 'green' : ''}">${ts.filter(t => t.status === 'done').length}/${ts.filter(t => t.status !== 'na').length}</span></h3>${ts.map(taskHtml).join('')}</section>`; }).join('')}
+
+    <details class="card" style="margin-top:22px"><summary>+ Přidat vlastní úkol</summary>
+      <form id="addT" class="form" style="margin-top:14px">
+        <label class="f">Úkol (česky) *<input type="text" name="cs" required></label>
+        <label class="f">Úkol (anglicky)<input type="text" name="en"></label>
+        <label class="f">Fáze<select name="phase">${PHASES.map(ph => `<option value="${ph.id}" ${ph.id === 'w1' ? 'selected' : ''}>${ph.cs}</option>`).join('')}</select></label>
+        <label class="f">Termín<input type="date" name="due" value="${addDays(p.startDate, 5)}"></label>
+        <label class="f">Odpovídá<input type="text" name="owner" value="${p.origin === 'cz' ? 'Markéta' : 'Jana'}"></label>
+        <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:22px"><input type="checkbox" name="nh"> může odškrtnout nováček</label>
+        <div><button class="btn pri">Přidat</button></div>
+      </form></details>
+
+    ${p.feedback ? `<div class="card" style="margin-top:16px"><b>Zpětná vazba od nováčka</b><p style="white-space:pre-wrap;margin:8px 0 0">${esc(p.feedback)}</p></div>` : ''}
+
+    <details class="card" style="margin-top:16px"><summary>Upravit údaje</summary>
+      <form id="ef" style="margin-top:14px">${personForm(p)}<div class="row" style="margin-top:14px"><button class="btn pri">Uložit</button><button type="button" class="btn" id="addMissing">Doplnit chybějící úkoly ze šablony</button><span class="err" id="eerr"></span></div></form></details>
+
+    <details class="card" style="margin-top:16px"><summary>Historie změn</summary><div class="log" style="margin-top:10px">${(p.log || []).map(l => `<div><span class="muted">${new Date(l.t).toLocaleString('cs-CZ')}</span> · <b>${esc(l.who)}</b>: ${esc(l.what)}</div>`).join('') || '<span class="muted">Zatím nic.</span>'}</div></details>
+
+    <div class="row" style="margin-top:22px">
+      <button class="btn" id="arch">${p.archived ? 'Obnovit z archivu' : 'Archivovat'}</button>
+      <button class="btn danger" id="delP">Smazat záznam</button>
+    </div></main>`;
+
+  const patchTask = async (taskId, data, msg) => { try { await api('PATCH', '/api/task?id=' + p.id, { taskId, ...data }); if (msg) toast(msg); renderPerson(p.id); } catch (e) { toast(e.message); } };
+  app.querySelectorAll('.task').forEach(el => {
+    const tid = el.dataset.t, t = p.tasks.find(x => x.id === tid);
+    $('.chk', el).onchange = e => patchTask(tid, { status: e.target.checked ? 'done' : 'open' }, e.target.checked ? 'Hotovo ✓' : 'Vráceno');
+    $('.na', el).onclick = () => patchTask(tid, { status: t.status === 'na' ? 'open' : 'na' });
+    $('.due', el).onchange = e => patchTask(tid, { due: e.target.value === addDays(p.startDate, t.offset) ? null : e.target.value }, 'Termín uložen');
+    $('.note', el).onclick = () => { const nb = $('.notebox', el); nb.classList.remove('hide'); $('textarea', nb).focus(); };
+    const ta = $('.notebox textarea', el); ta.onchange = () => patchTask(tid, { note: ta.value }, 'Poznámka uložena');
+    const del = $('.del', el); if (del) del.onclick = async () => { if (!confirm('Smazat úkol?')) return; try { await api('DELETE', '/api/task?id=' + p.id, { taskId: tid }); renderPerson(p.id); } catch (e) { toast(e.message); } };
+  });
+  $('#cpLink').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Odkaz zkopírován'); } catch { prompt('Odkaz:', link); } };
+  $('#regen').onclick = async () => { if (!confirm('Vygenerovat nový kód? Starý kód i odkaz přestanou fungovat.')) return; await api('PATCH', '/api/person?id=' + p.id, { action: 'regen' }); renderPerson(p.id); toast('Nový kód vytvořen'); };
+  $('#addT').onsubmit = async e => {
+    e.preventDefault(); const f = formData(e.target);
+    try { const np = await api('POST', '/api/task?id=' + p.id, { cs: f.cs, en: f.en, phase: f.phase, owner: f.owner, nh: !!f.nh, offset: diffDays(f.due || p.startDate, p.startDate) }); toast('Úkol přidán'); renderPerson(np.id); } catch (er) { toast(er.message); }
+  };
+  $('#ef').onsubmit = async e => { e.preventDefault(); try { await api('PATCH', '/api/person?id=' + p.id, formData(e.target)); toast('Uloženo ✓'); renderPerson(p.id); } catch (er) { $('#eerr').textContent = er.message; } };
+  $('#addMissing').onclick = async () => { await api('PATCH', '/api/person?id=' + p.id, { action: 'addMissing' }); toast('Doplněno'); renderPerson(p.id); };
+  $('#arch').onclick = async () => { await api('PATCH', '/api/person?id=' + p.id, { action: p.archived ? 'unarchive' : 'archive' }); renderPerson(p.id); };
+  $('#delP').onclick = async () => { if (!confirm(`Trvale smazat záznam ${p.name}? Nelze vrátit.`)) return; await api('DELETE', '/api/person?id=' + p.id); location.hash = '#/'; toast('Smazáno'); };
+}
+
+// ================= Newcomer view =================
+let LANG = null, ME = null;
+const T = {
+  en: { hi: 'Welcome to Algatech', lead: 'This is your personal onboarding page. You can see what happens before you arrive and during your first weeks. Tick off the steps marked “your step” once you have done them; HR and your team take care of the rest.',
+    start: 'Start date', sup: 'Supervisor', buddy: 'Your buddy', hr: 'Your HR contact', prog: 'Your progress', yours: 'your step', prog2: 'in progress', done: 'done', planned: 'planned', tbd: 'to be confirmed',
+    handbook: 'Open the HR handbook', fbT: 'How was your onboarding?', fbP: 'What helped you, what was missing, what should we improve? Your answer goes only to HR.', send: 'Send feedback', sent: 'Thank you!', law: 'required by law', saved: 'Saved', d: d => d > 0 ? `in ${d} day${d === 1 ? '' : 's'}` : d === 0 ? 'today' : `day ${-d + 1}` },
+  cs: { hi: 'Vítejte v Algatechu', lead: 'Tohle je vaše osobní stránka k nástupu. Uvidíte tu, co vás čeká před příchodem a v prvních týdnech. Kroky označené „váš krok“ si po splnění odškrtněte, o ostatní se postará HR a váš tým.',
+    start: 'Datum nástupu', sup: 'Vedoucí', buddy: 'Váš buddy', hr: 'Kontakt na HR', prog: 'Váš průběh', yours: 'váš krok', prog2: 'probíhá', done: 'hotovo', planned: 'plánováno', tbd: 'upřesníme',
+    handbook: 'Otevřít HR příručku', fbT: 'Jak se vám nastupovalo?', fbP: 'Co vám pomohlo, co chybělo, co zlepšit? Odpověď uvidí jen HR.', send: 'Odeslat zpětnou vazbu', sent: 'Děkujeme!', law: 'ze zákona', saved: 'Uloženo', d: d => d > 0 ? `za ${d} ${d === 1 ? 'den' : d < 5 ? 'dny' : 'dní'}` : d === 0 ? 'dnes' : `den ${-d + 1}` },
+};
+document.querySelectorAll('#langSw button').forEach(b => b.onclick = () => { LANG = b.dataset.l; try { localStorage.setItem('onbLang', LANG); } catch {} drawMe(); });
+async function renderMe() {
+  try { ME = await api('GET', '/api/me'); } catch { return; }
+  try { LANG = localStorage.getItem('onbLang') || ME.lang; } catch { LANG = ME.lang; }
+  drawMe();
+}
+function drawMe() {
+  const p = ME, L = T[LANG], t0 = todayStr();
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('#langSw button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
+  $('#handbookLink').textContent = LANG === 'en' ? 'HR handbook' : 'HR příručka';
+  $('#logoutBtn').textContent = LANG === 'en' ? 'Sign out' : 'Odhlásit';
+  document.title = 'Onboarding · ' + p.name;
+  const hr = p.origin === 'cz' ? HR.marketa : HR.jana;
+  const s = stats(p), dd = diffDays(p.startDate, t0);
+  const tk = t => {
+    const due = dueOf(p, t), owner = ownerOf(p, t), done = t.status === 'done';
+    return `<div class="task ${done ? 'done' : ''}" data-t="${t.id}">
+      <input type="checkbox" class="chk" ${done ? 'checked' : ''} ${t.nh && t.id !== 'q_feedback' ? '' : 'disabled'}>
+      <div><div class="tt">${esc(t[LANG])}</div>${t['s' + LANG] ? `<div class="sub">${esc(t['s' + LANG])}</div>` : ''}
+        ${t.link ? `<div class="sub"><a href="${esc(t.link)}" target="_blank" rel="noopener">${L.handbook} →</a></div>` : ''}
+        <div class="meta">${t.nh ? `<span class="pill gold">${L.yours}</span>` : `<span class="pill">${esc(LANG === 'en' ? ownerEn(owner) : owner)}</span>`}${t.legal ? `<span class="pill warn">${L.law}</span>` : ''}</div></div>
+      <div class="side"><span class="pill ${done ? 'green' : ''}">${done ? '✓ ' + L.done : due < t0 ? L.prog2 : L.planned + ' · ' + fmt(due, LANG)}</span></div></div>`;
+  };
+  app.innerHTML = `<main class="wrap">
+    <div class="hero"><h1>${L.hi}, ${esc(p.name.split(' ')[0])} 👋</h1><p style="max-width:720px;margin:8px 0 0">${L.lead}</p>
+      <div class="grid info">
+        <div><div class="k">${L.start}</div><div class="v">${fmt(p.startDate, LANG)} <span class="pill gold">${L.d(dd)}</span></div></div>
+        <div><div class="k">${L.sup}</div><div class="v">${esc(p.supervisor || L.tbd)}</div></div>
+        <div><div class="k">${L.buddy}</div><div class="v">${esc(p.buddy || L.tbd)}</div></div>
+        <div><div class="k">${L.hr}</div><div class="v">${hr.name}</div><div style="font-size:13px"><a href="mailto:${hr.mail}">${hr.mail}</a> · <a href="tel:${hr.tel.replace(/ /g, '')}">${hr.tel}</a></div></div>
+      </div>
+      <div style="max-width:420px"><div class="k muted" style="font-size:12px;font-weight:700;text-transform:uppercase">${L.prog}</div><div class="bar" style="height:10px;margin-top:6px"><b style="width:${s.pct}%"></b></div><div class="muted" style="font-size:13px;margin-top:4px">${s.done} / ${s.total} · ${s.pct} %</div></div>
+    </div>
+    ${PHASES.map(ph => { const ts = p.tasks.filter(t => t.phase === ph.id).sort((a, b) => dueOf(p, a).localeCompare(dueOf(p, b))); return ts.length ? `<section class="phase"><h3>${ph[LANG]}</h3>${ts.map(tk).join('')}</section>` : ''; }).join('')}
+    <div class="card" style="margin-top:24px"><h2>${L.fbT}</h2><p class="muted" style="margin-top:-6px">${L.fbP}</p>
+      <textarea id="fb" rows="4">${esc(p.feedback)}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" id="fbs">${L.send}</button></div></div>
+    <p style="margin-top:24px"><a class="btn" href="/" target="_blank" rel="noopener">${L.handbook} →</a></p>
+  </main>`;
+  app.querySelectorAll('.task .chk:not(:disabled)').forEach(c => c.onchange = async () => {
+    const id = c.closest('.task').dataset.t;
+    try { ME = await api('PATCH', '/api/me', { taskId: id, done: c.checked }); toast(L.saved + ' ✓'); drawMe(); } catch (e) { toast(e.message); c.checked = !c.checked; }
+  });
+  $('#fbs').onclick = async () => { try { ME = await api('PATCH', '/api/me', { feedback: $('#fb').value }); toast(L.sent); drawMe(); } catch (e) { toast(e.message); } };
+}
+
+boot();
+</script>
+</body>
+</html>
