@@ -118,6 +118,7 @@ details[open]>summary:before{content:"▾ "}
     <a href="#/" data-t="list">Nástupy</a>
     <a href="#/ukoly" data-t="tasks">Úkoly</a>
     <a href="#/prukazy" data-t="permits">Průkazy</a>
+    <a href="#/mobilita" data-t="mobility">Mobilita</a>
   </nav>
   <div class="sp"></div>
   <div class="langsw hide" id="langSw"><button data-l="en">EN</button><button data-l="cs">CZ</button></div>
@@ -201,11 +202,12 @@ async function boot() {
 window.addEventListener('hashchange', () => ROLE === 'admin' && route());
 function route() {
   const h = location.hash.slice(1) || '/';
-  document.querySelectorAll('#adminNav a').forEach(a => a.classList.toggle('on', (h.startsWith('/ukoly') ? 'tasks' : h.startsWith('/prukazy') ? 'permits' : h === '/' ? 'list' : '') === a.dataset.t));
+  document.querySelectorAll('#adminNav a').forEach(a => a.classList.toggle('on', (h.startsWith('/ukoly') ? 'tasks' : h.startsWith('/prukazy') ? 'permits' : h.startsWith('/mobilita') ? 'mobility' : h === '/' ? 'list' : '') === a.dataset.t));
   if (h.startsWith('/p/')) return renderPerson(h.slice(3));
   if (h === '/novy') return renderNew();
   if (h.startsWith('/ukoly')) return renderTasks();
   if (h.startsWith('/prukazy')) return renderPermits();
+  if (h.startsWith('/mobilita')) return renderMobility();
   return renderList();
 }
 $('#logoutBtn').onclick = async () => { await api('POST', '/api/logout'); location.hash = ''; boot(); };
@@ -685,6 +687,82 @@ function renderPermitsPreview(rows) {
     try { await api('POST', '/api/permits', { rows: sorted }); toast('Přehled průkazů nahrán ✓'); location.hash = '#/prukazy'; renderPermits(); }
     catch (e) { $('#pErr').textContent = e.message; $('#pGo').disabled = false; }
   };
+}
+
+// ================= Mobilita (A1 / vyslání zaměstnanců) =================
+const MOB_BASIS = { vyslani: 'Vyslání (čl. 12)', soubeh: 'Souběh činností (čl. 13)', vyjimka: 'Výjimka (čl. 16)', jina: 'Jiná situace' };
+const MOB_STATUS = { podano: 'Podáno (žádost)', vydano: 'Vydáno (A1)', '': '' };
+const mobDays = u => u ? diffDays(u, todayStr()) : null;
+function mobTable(items) {
+  if (!items.length) return '<p class="muted" style="padding:16px 0">Zatím žádné záznamy. Nahrajte soubor tlačítkem „Nahrát mobility" nebo je doplníme ručně.</p>';
+  return `<table><thead><tr><th>Zaměstnanec</th><th>Směr</th><th class="hide-m">Stát</th><th class="hide-m">Právní titul</th><th>Platnost</th><th>Zbývá</th><th class="hide-m">Vydal</th><th class="hide-m">Stav</th></tr></thead><tbody>
+  ${items.map(it => { const d = mobDays(it.to);
+    const dirPill = it.direction === 'prijezd' ? '<span class="pill gold">Příjezd</span>' : '<span class="pill green">Výjezd</span>';
+    const pill = d == null ? '<span class="muted">—</span>' : d < 0 ? '<span class="pill red">🔴 propadlo</span>' : d <= 60 ? `<span class="pill red">🔴 ${d} dní</span>` : d <= 120 ? `<span class="pill warn">${d} dní</span>` : `<span class="pill green">${d} dní</span>`;
+    const per = (it.from ? fmt(it.from) : '?') + ' → ' + (it.to ? fmt(it.to) : '?');
+    return `<tr><td><b>${esc(it.name)}</b>${it.purpose ? `<div class="muted" style="font-size:13px">${esc(it.purpose)}</div>` : ''}${it.ref ? `<div class="muted" style="font-size:12px">${esc(it.ref)}</div>` : ''}</td>
+      <td>${dirPill}</td><td class="hide-m">${esc(it.country || '')}</td>
+      <td class="hide-m" style="font-size:13px">${esc(MOB_BASIS[it.basis] || it.basis || '')}</td>
+      <td class="${d != null && d <= 60 ? 'red-t' : ''}">${per}</td><td>${pill}</td>
+      <td class="hide-m">${esc(it.issuer || '')}</td><td class="hide-m" style="font-size:13px">${esc(MOB_STATUS[it.status] || '')}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+let MOBDIR = '';
+async function renderMobility() {
+  document.title = 'Mobilita · Onboarding';
+  app.innerHTML = `<main class="wrap"><p class="muted">Načítám…</p></main>`;
+  let data; try { data = await api('GET', '/api/mobility'); } catch (e) { app.innerHTML = `<main class="wrap"><p>${esc(e.message)}</p></main>`; return; }
+  const items = (data.items || []).slice().sort((a, b) => (a.to || '9999').localeCompare(b.to || '9999'));
+  const vyj = items.filter(i => i.direction !== 'prijezd').length, prij = items.filter(i => i.direction === 'prijezd').length;
+  const soon = items.filter(i => { const d = mobDays(i.to); return d != null && d <= 60; }).length;
+  const shown = MOBDIR ? items.filter(i => MOBDIR === 'prijezd' ? i.direction === 'prijezd' : i.direction !== 'prijezd') : items;
+  app.innerHTML = `<main class="wrap">
+    <div class="row"><div><h1>Mobilita (A1)</h1><p class="muted" style="margin:0">Přehled vyslání a příslušnosti k právním předpisům sociálního zabezpečení (formulář A1, nař. 883/2004).</p></div><div class="sp"></div>
+      <button class="btn pri" id="impMob">Nahrát mobility (Excel)</button></div>
+    <div class="grid tiles">
+      <div class="card tile ${soon ? 'red' : ''}"><div class="muted">${soon ? '🔴 ' : ''}Končí do 60 dní</div><div class="n">${soon}</div></div>
+      <div class="card tile"><div class="muted">Výjezdové</div><div class="n">${vyj}</div></div>
+      <div class="card tile"><div class="muted">Příjezdové</div><div class="n">${prij}</div></div>
+      <div class="card tile"><div class="muted">Celkem</div><div class="n">${items.length}</div></div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px"><div class="seg" style="margin:0;max-width:360px;flex:1">
+        ${[['', 'Vše'], ['vyjezd', 'Výjezdové'], ['prijezd', 'Příjezdové']].map(([k, l]) => `<button data-md="${k}" class="${MOBDIR === k ? 'on' : ''}">${l}</button>`).join('')}
+      </div><div class="sp"></div><span class="muted">${shown.length} záznamů</span></div>
+      ${mobTable(shown)}
+    </div>
+    <p class="muted" style="font-size:13px;margin-top:14px">Výjezd: zaměstnanec MBU vyslaný do zahraničí, A1 vydává česká ČSSZ, osoba zůstává v českém systému pojištění. Příjezd: zahraniční pracovník u nás, A1 z domovského státu. Data jen pro HR, uložená v EU.</p>
+  </main>`;
+  app.querySelectorAll('[data-md]').forEach(b => b.onclick = () => { MOBDIR = b.dataset.md; renderMobility(); });
+  $('#impMob').onclick = importMobilityFlow;
+}
+async function importMobilityFlow() {
+  const file = await pickFile(); if (!file) return;
+  let rows; try { toast('Čtu Excel…'); rows = await readSheet(file); } catch (e) { toast(e.message); return; }
+  const { find } = colmap(rows);
+  const iN = find('zaměstnanec', 'jméno', 'jmeno', 'name'), iDir = find('směr', 'smer', 'mobilita'), iC = find('stát', 'stat', 'země', 'zeme', 'country'), iB = find('právní', 'pravni', 'titul', 'článek', 'clanek', 'základ', 'zaklad'), iF = find('od', 'from', 'počátek', 'pocatek'), iT = find('do', 'to', 'konec', 'platnost'), iIs = find('vydal', 'instituce', 'issuer'), iSt = find('stav', 'status'), iP = find('účel', 'ucel', 'purpose'), iNo = find('poznámka', 'poznamka', 'note'), iR = find('osvědč', 'osvedc', 'číslo', 'cislo', 'ref');
+  const dirMap = s => { s = String(s || '').toLowerCase(); return s.includes('příjezd') || s.includes('prijezd') || s.includes('incoming') || s.includes('příchoz') ? 'prijezd' : 'vyjezd'; };
+  const basMap = s => { s = String(s || '').toLowerCase(); if (s.includes('13') || s.includes('souběh') || s.includes('soubeh')) return 'soubeh'; if (s.includes('16') || s.includes('výjimk') || s.includes('vyjimk')) return 'vyjimka'; if (s.includes('jin')) return 'jina'; return 'vyslani'; };
+  const stMap = s => { s = String(s || '').toLowerCase(); if (s.includes('vydán') || s.includes('vydan') || s.includes('osvědč') || s.includes('issued')) return 'vydano'; if (s.includes('podán') || s.includes('podan') || s.includes('žádost') || s.includes('zadost')) return 'podano'; return ''; };
+  const out = [];
+  for (let r = 1; r < rows.length; r++) {
+    const row = rows[r]; if (!row) continue;
+    const name = cleanName(iN >= 0 ? row[iN] : row[0]); if (!name) continue;
+    out.push({ name, direction: dirMap(iDir >= 0 ? row[iDir] : ''), country: String(iC >= 0 ? row[iC] : '').trim(), basis: basMap(iB >= 0 ? row[iB] : ''), from: toISO(iF >= 0 ? row[iF] : ''), to: toISO(iT >= 0 ? row[iT] : ''), issuer: String(iIs >= 0 ? row[iIs] : '').trim(), status: stMap(iSt >= 0 ? row[iSt] : ''), purpose: String(iP >= 0 ? row[iP] : '').trim(), ref: String(iR >= 0 ? row[iR] : '').trim(), note: String(iNo >= 0 ? row[iNo] : '').trim() });
+  }
+  if (!out.length) { toast('V souboru nejsou žádné řádky k importu.'); return; }
+  renderMobilityPreview(out);
+}
+function renderMobilityPreview(rows) {
+  const sorted = [...rows].sort((a, b) => (a.to || '9999').localeCompare(b.to || '9999'));
+  document.title = 'Import mobilit · Onboarding';
+  app.innerHTML = `<main class="wrap"><a href="#/mobilita" class="muted">← Mobilita</a>
+    <h1 style="margin-top:8px">Import mobilit (A1)</h1>
+    <p class="muted">Tímto nahradíte celý přehled mobilit tímto souborem. Zkontrolujte načtené řádky.</p>
+    <div class="card">${mobTable(sorted)}
+      <div class="row" style="margin-top:16px"><button class="btn pri" id="mGo">Nahradit přehled (${sorted.length})</button><a class="btn" href="#/mobilita">Zrušit</a><span class="err" id="mErr"></span></div>
+    </div></main>`;
+  $('#mGo').onclick = async () => { $('#mGo').disabled = true; try { await api('POST', '/api/mobility', { rows: sorted }); toast('Mobility nahrány ✓'); location.hash = '#/mobilita'; renderMobility(); } catch (e) { $('#mErr').textContent = e.message; $('#mGo').disabled = false; } };
 }
 
 boot();
