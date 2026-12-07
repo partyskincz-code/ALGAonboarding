@@ -173,65 +173,98 @@
     }
     .toc h2 { margin: 0 0 4px; font-size: 1.25rem; color: var(--ink); }
     .toc-intro { color: var(--ink-soft); margin: 0 0 18px; font-size: 0.96rem; }
-    .toc-grid {
+    .toc-groups {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
     }
-    .toc-card {
-      display: flex; align-items: center; gap: 13px;
-      padding: 16px 18px;
+    .toc-group {
+      --g: #4f7d12; --g-soft: #eef6df;
+      background: linear-gradient(180deg, var(--g-soft) 0%, #fff 120px);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      background: #fff;
-      text-decoration: none; color: var(--ink);
-      transition: all 0.18s ease;
-      box-shadow: var(--shadow-sm);
+      border-radius: 18px;
+      padding: 18px 14px 12px;
       position: relative; overflow: hidden;
     }
-    .toc-card::before {
-      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-      background: linear-gradient(180deg, var(--green), var(--green-light));
-      opacity: 0; transition: opacity 0.18s ease;
+    .toc-group::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+      background: var(--g);
     }
-    .toc-card:hover {
-      border-color: var(--green);
-      transform: translateY(-3px);
-      box-shadow: 0 12px 26px rgba(63,100,16,0.18);
-      color: var(--green-dark);
+    .toc-group.g-start { --g: #5f9a16; --g-soft: #eef6df; }
+    .toc-group.g-work  { --g: #2f7fc4; --g-soft: #e8f1fb; }
+    .toc-group.g-life  { --g: #c98a1e; --g-soft: #fbf2df; }
+    .toc-group-head {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0 6px 12px;
     }
-    .toc-card:hover::before { opacity: 1; }
-    .toc-icon {
-      width: 44px; height: 44px;
-      border-radius: 13px;
+    .toc-group-num {
+      width: 28px; height: 28px; border-radius: 50%;
       display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
-      color: #fff;
+      background: var(--g); color: #fff;
+      font-weight: 800; font-size: 0.85rem;
+    }
+    .toc-group-title { margin: 0; font-size: 1.02rem; font-weight: 800; color: var(--ink); letter-spacing: 0.01em; }
+    .toc-list { display: flex; flex-direction: column; gap: 6px; }
+    .toc-card {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      background: rgba(255,255,255,0.75);
+      text-decoration: none; color: var(--ink);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .toc-card:hover, .toc-card:focus-visible {
+      background: #fff;
+      border-color: var(--g, var(--green));
+      box-shadow: 0 8px 20px rgba(30,45,10,0.10);
+      transform: translateX(3px);
+      outline: none;
+    }
+    .toc-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      background: #fff;
+      border: 1px solid var(--line-soft);
       flex-shrink: 0;
-      font-size: 1.3rem;
-      box-shadow: 0 4px 10px rgba(116,184,26,0.35);
+      font-size: 1.2rem;
+      box-shadow: 0 2px 6px rgba(30,45,10,0.06);
     }
-    .toc-card span { font-weight: 700; font-size: 0.96rem; line-height: 1.3; }
-    .toc-card.cta {
-      grid-column: 1 / -1;
+    .toc-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .toc-title { font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
+    .toc-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+    .toc-arrow { color: var(--g, var(--green)); font-weight: 700; opacity: 0.35; transition: opacity 0.16s ease, transform 0.16s ease; }
+    .toc-card:hover .toc-arrow { opacity: 1; transform: translateX(2px); }
+    .toc-ctas {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px; margin-top: 16px;
+    }
+    .toc-cta {
+      display: flex; align-items: center; gap: 14px;
+      padding: 18px 22px;
+      border-radius: 16px;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .toc-cta:hover { transform: translateY(-2px); }
+    .toc-cta .toc-icon { width: 46px; height: 46px; font-size: 1.35rem; border: none; }
+    .toc-cta .toc-title { font-size: 1.05rem; }
+    .toc-cta .toc-sub { font-size: 0.85rem; }
+    .toc-cta.primary {
+      background: linear-gradient(135deg, #2f4f0c 0%, #4f7d12 100%);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(47,79,12,0.28);
+    }
+    .toc-cta.primary .toc-sub { color: rgba(255,255,255,0.78); }
+    .toc-cta.primary .toc-arrow { color: #fff; opacity: 0.8; }
+    .toc-cta.secondary {
       background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
-      border-color: transparent;
       color: #17280c;
-      padding: 20px 24px;
-      box-shadow: 0 8px 22px rgba(116,184,26,0.35);
+      box-shadow: 0 10px 24px rgba(116,184,26,0.30);
     }
-    .toc-card.cta .toc-icon { background: #fff; color: var(--green-dark); box-shadow: none; }
-    .toc-card.cta span { font-size: 1.15rem; }
-    .toc-card.cta:hover { color: #17280c; transform: translateY(-3px); box-shadow: 0 14px 30px rgba(63,100,16,0.32); }
-    .toc-card.cta:hover::before { opacity: 0; }
-    /* alga.cz-style multi-colour category tiles */
-    .toc-grid .toc-card:not(.cta):nth-child(6n+1) .toc-icon { background: linear-gradient(135deg,#74b81a,#a6d95c); }
-    .toc-grid .toc-card:not(.cta):nth-child(6n+2) .toc-icon { background: linear-gradient(135deg,#2f7fc4,#6bb0e8); }
-    .toc-grid .toc-card:not(.cta):nth-child(6n+3) .toc-icon { background: linear-gradient(135deg,#e0603a,#f2997e); }
-    .toc-grid .toc-card:not(.cta):nth-child(6n+4) .toc-icon { background: linear-gradient(135deg,#8257b8,#b39ae0); }
-    .toc-grid .toc-card:not(.cta):nth-child(6n+5) .toc-icon { background: linear-gradient(135deg,#e0a52a,#f2ca6a); }
-    .toc-grid .toc-card:not(.cta):nth-child(6n+6) .toc-icon { background: linear-gradient(135deg,#22a79a,#66cabf); }
-    .toc-icon { box-shadow: 0 4px 10px rgba(30,45,10,0.16); }
+    .toc-cta.secondary .toc-sub { color: #2f4a10; }
+    .toc-cta.secondary .toc-arrow { color: #17280c; opacity: 0.7; }
 
     section {
       margin-top: 28px;
@@ -372,14 +405,14 @@
 
     @media (max-width: 980px) {
       .hero-wrap, .cards, .contact-grid, .quick-grid, .form-grid, .ask-grid { grid-template-columns: 1fr; }
-      .toc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toc-groups { grid-template-columns: 1fr; }
+      .toc-ctas { grid-template-columns: 1fr; }
       .nav { flex-wrap: wrap; }
       .hero-illustration { max-width: 360px; margin: 0 auto; }
     }
     @media (max-width: 640px) {
       section { padding: 26px; }
       .toc { padding: 22px; }
-      .toc-grid { grid-template-columns: 1fr; }
     }
     @media print {
       .topbar, .lang-link, .hero-actions, .toc, #ask form { display: none; }
@@ -502,22 +535,39 @@
   <main>
     <nav class="toc" id="cs-toc" aria-label="Navigace v tématech">
       <h2>Co tu najdete</h2>
-      <p class="toc-intro">Klikněte na téma a posuneme vás přímo k němu. Pokud spěcháte, začněte vlevo nahoře a pokračujte po řadě.</p>
-      <div class="toc-grid">
-        <a class="toc-card" href="#cs-about"><span class="toc-icon" aria-hidden="true">🏛️</span><span>O centru Algatech</span></a>
-        <a class="toc-card" href="#cs-first-steps"><span class="toc-icon" aria-hidden="true">🌱</span><span>První kroky s námi</span></a>
-        <a class="toc-card" href="#cs-internship"><span class="toc-icon" aria-hidden="true">✈️</span><span>Vyjíždíte na stáž</span></a>
-        <a class="toc-card" href="#cs-contacts"><span class="toc-icon" aria-hidden="true">📇</span><span>Klíčové kontakty</span></a>
-        <a class="toc-card" href="#cs-accommodation"><span class="toc-icon" aria-hidden="true">🛏️</span><span>Ubytování</span></a>
-        <a class="toc-card" href="#cs-work"><span class="toc-icon" aria-hidden="true">💼</span><span>Mzda, docházka, dovolená</span></a>
-        <a class="toc-card" href="#cs-attendance"><span class="toc-icon" aria-hidden="true">🗓️</span><span>Docházka</span></a>
-        <a class="toc-card" href="#cs-remote"><span class="toc-icon" aria-hidden="true">🏠</span><span>Práce na dálku</span></a>
-        <a class="toc-card" href="#cs-tax"><span class="toc-icon" aria-hidden="true">🧾</span><span>Daně</span></a>
-        <a class="toc-card" href="#cs-culture"><span class="toc-icon" aria-hidden="true">🧪</span><span>Kultura v laboratořích</span></a>
-        <a class="toc-card" href="#cs-practical"><span class="toc-icon" aria-hidden="true">🛒</span><span>Praktické info</span></a>
-        <a class="toc-card" href="#cs-life"><span class="toc-icon" aria-hidden="true">🌿</span><span>Život v Třeboni</span></a>
-        <a class="toc-card cta" href="https://algaonboarding.vercel.app/onboarding" target="_blank" rel="noopener"><span class="toc-icon" aria-hidden="true">📋</span><span>Onboarding tracker (přihlášení)</span></a>
-        <a class="toc-card cta" href="#cs-ask"><span class="toc-icon" aria-hidden="true">💬</span><span>Zeptejte se HR — rádi pomůžeme</span></a>
+      <p class="toc-intro">Klikněte na téma a posuneme vás přímo k němu. Jste u nás noví? Začněte skupinou 1.</p>
+      <div class="toc-groups">
+        <div class="toc-group g-start">
+          <div class="toc-group-head"><span class="toc-group-num">1</span><h3 class="toc-group-title">Začínáme</h3></div>
+          <div class="toc-list">
+            <a class="toc-card" href="#cs-about"><span class="toc-icon" aria-hidden="true">🏛️</span><span class="toc-text"><span class="toc-title">O centru Algatech</span><span class="toc-sub">Kdo jsme a co děláme</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#cs-first-steps"><span class="toc-icon" aria-hidden="true">🌱</span><span class="toc-text"><span class="toc-title">První kroky s námi</span><span class="toc-sub">Co vás čeká první dny</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#cs-contacts"><span class="toc-icon" aria-hidden="true">📇</span><span class="toc-text"><span class="toc-title">Klíčové kontakty</span><span class="toc-sub">Na koho se obrátit</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#cs-accommodation"><span class="toc-icon" aria-hidden="true">🛏️</span><span class="toc-text"><span class="toc-title">Ubytování</span><span class="toc-sub">Pokoje přímo v areálu</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+          </div>
+        </div>
+        <div class="toc-group g-work">
+          <div class="toc-group-head"><span class="toc-group-num">2</span><h3 class="toc-group-title">Práce a peníze</h3></div>
+          <div class="toc-list">
+            <a class="toc-card" href="#cs-work"><span class="toc-icon" aria-hidden="true">💼</span><span class="toc-text"><span class="toc-title">Mzda, docházka, dovolená</span><span class="toc-sub">Výplata a volno</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#cs-attendance"><span class="toc-icon" aria-hidden="true">🗓️</span><span class="toc-text"><span class="toc-title">Docházka</span><span class="toc-sub">Jak zapisovat čas</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#cs-remote"><span class="toc-icon" aria-hidden="true">🏠</span><span class="toc-text"><span class="toc-title">Práce na dálku</span><span class="toc-sub">Pravidla home office</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#cs-tax"><span class="toc-icon" aria-hidden="true">🧾</span><span class="toc-text"><span class="toc-title">Daně</span><span class="toc-sub">Daňové základy</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+          </div>
+        </div>
+        <div class="toc-group g-life">
+          <div class="toc-group-head"><span class="toc-group-num">3</span><h3 class="toc-group-title">Život a praxe</h3></div>
+          <div class="toc-list">
+            <a class="toc-card" href="#cs-internship"><span class="toc-icon" aria-hidden="true">✈️</span><span class="toc-text"><span class="toc-title">Vyjíždíte na stáž</span><span class="toc-sub">Cesty a vyúčtování</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#cs-culture"><span class="toc-icon" aria-hidden="true">🧪</span><span class="toc-text"><span class="toc-title">Kultura v laboratořích</span><span class="toc-sub">Jak to u nás chodí</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#cs-practical"><span class="toc-icon" aria-hidden="true">🛒</span><span class="toc-text"><span class="toc-title">Praktické info</span><span class="toc-sub">Banka, lékař, nákupy</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#cs-life"><span class="toc-icon" aria-hidden="true">🌿</span><span class="toc-text"><span class="toc-title">Život v Třeboni</span><span class="toc-sub">Volný čas a okolí</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="toc-ctas">
+        <a class="toc-cta primary" href="https://algaonboarding.vercel.app/onboarding" target="_blank" rel="noopener"><span class="toc-icon" aria-hidden="true">📋</span><span class="toc-text"><span class="toc-title">Onboarding tracker</span><span class="toc-sub">Vyžaduje přihlášení</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+        <a class="toc-cta secondary" href="#cs-ask"><span class="toc-icon" aria-hidden="true">💬</span><span class="toc-text"><span class="toc-title">Zeptejte se HR</span><span class="toc-sub">Rádi pomůžeme, napište nám</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
       </div>
     </nav>
 
@@ -1124,23 +1174,40 @@
   <main>
     <nav class="toc" id="en-toc" aria-label="Topic navigation">
       <h2>What's on this page</h2>
-      <p class="toc-intro">Click any topic to jump straight to it. If you're in a hurry, start top-left and work across.</p>
-      <div class="toc-grid">
-        <a class="toc-card" href="#en-about"><span class="toc-icon" aria-hidden="true">🏛️</span><span>About Algatech</span></a>
-        <a class="toc-card" href="#en-first-steps"><span class="toc-icon" aria-hidden="true">🌱</span><span>Your first steps with us</span></a>
-        <a class="toc-card" href="#en-internship"><span class="toc-icon" aria-hidden="true">✈️</span><span>Going for an internship</span></a>
-        <a class="toc-card" href="#en-contacts"><span class="toc-icon" aria-hidden="true">📇</span><span>Key contacts</span></a>
-        <a class="toc-card" href="#en-accommodation"><span class="toc-icon" aria-hidden="true">🛏️</span><span>Accommodation</span></a>
-        <a class="toc-card" href="#en-work"><span class="toc-icon" aria-hidden="true">💼</span><span>Salary, attendance, leave</span></a>
-        <a class="toc-card" href="#en-attendance"><span class="toc-icon" aria-hidden="true">🗓️</span><span>Attendance</span></a>
-        <a class="toc-card" href="#en-remote"><span class="toc-icon" aria-hidden="true">🏠</span><span>Working from home</span></a>
-        <a class="toc-card" href="#en-tax"><span class="toc-icon" aria-hidden="true">🧾</span><span>Personal income tax</span></a>
-        <a class="toc-card" href="#en-residence"><span class="toc-icon" aria-hidden="true">🛂</span><span>Residence &amp; visa</span></a>
-        <a class="toc-card" href="#en-culture"><span class="toc-icon" aria-hidden="true">🧪</span><span>Lab culture</span></a>
-        <a class="toc-card" href="#en-practical"><span class="toc-icon" aria-hidden="true">🛒</span><span>Practical info</span></a>
-        <a class="toc-card" href="#en-life"><span class="toc-icon" aria-hidden="true">🌿</span><span>Life in Třeboň</span></a>
-        <a class="toc-card cta" href="https://algaonboarding.vercel.app/onboarding" target="_blank" rel="noopener"><span class="toc-icon" aria-hidden="true">📋</span><span>Onboarding tracker (sign in)</span></a>
-        <a class="toc-card cta" href="#en-ask"><span class="toc-icon" aria-hidden="true">💬</span><span>Ask HR a question — we're happy to help</span></a>
+      <p class="toc-intro">Click any topic to jump straight to it. New here? Start with group 1.</p>
+      <div class="toc-groups">
+        <div class="toc-group g-start">
+          <div class="toc-group-head"><span class="toc-group-num">1</span><h3 class="toc-group-title">Getting started</h3></div>
+          <div class="toc-list">
+            <a class="toc-card" href="#en-about"><span class="toc-icon" aria-hidden="true">🏛️</span><span class="toc-text"><span class="toc-title">About Algatech</span><span class="toc-sub">Who we are and what we do</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#en-first-steps"><span class="toc-icon" aria-hidden="true">🌱</span><span class="toc-text"><span class="toc-title">Your first steps with us</span><span class="toc-sub">What your first days look like</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#en-contacts"><span class="toc-icon" aria-hidden="true">📇</span><span class="toc-text"><span class="toc-title">Key contacts</span><span class="toc-sub">Who to turn to</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#en-accommodation"><span class="toc-icon" aria-hidden="true">🛏️</span><span class="toc-text"><span class="toc-title">Accommodation</span><span class="toc-sub">Rooms right on site</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#en-residence"><span class="toc-icon" aria-hidden="true">🛂</span><span class="toc-text"><span class="toc-title">Residence &amp; visa</span><span class="toc-sub">Foreign Police and permits</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+          </div>
+        </div>
+        <div class="toc-group g-work">
+          <div class="toc-group-head"><span class="toc-group-num">2</span><h3 class="toc-group-title">Work and pay</h3></div>
+          <div class="toc-list">
+            <a class="toc-card" href="#en-work"><span class="toc-icon" aria-hidden="true">💼</span><span class="toc-text"><span class="toc-title">Salary, attendance, leave</span><span class="toc-sub">Pay day and time off</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#en-attendance"><span class="toc-icon" aria-hidden="true">🗓️</span><span class="toc-text"><span class="toc-title">Attendance</span><span class="toc-sub">How to record your time</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#en-remote"><span class="toc-icon" aria-hidden="true">🏠</span><span class="toc-text"><span class="toc-title">Working from home</span><span class="toc-sub">Home office rules</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#en-tax"><span class="toc-icon" aria-hidden="true">🧾</span><span class="toc-text"><span class="toc-title">Personal income tax</span><span class="toc-sub">Czech tax basics</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+          </div>
+        </div>
+        <div class="toc-group g-life">
+          <div class="toc-group-head"><span class="toc-group-num">3</span><h3 class="toc-group-title">Life and lab</h3></div>
+          <div class="toc-list">
+            <a class="toc-card" href="#en-internship"><span class="toc-icon" aria-hidden="true">✈️</span><span class="toc-text"><span class="toc-title">Going for an internship</span><span class="toc-sub">Travel and expenses</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#en-culture"><span class="toc-icon" aria-hidden="true">🧪</span><span class="toc-text"><span class="toc-title">Lab culture</span><span class="toc-sub">How things work here</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#en-practical"><span class="toc-icon" aria-hidden="true">🛒</span><span class="toc-text"><span class="toc-title">Practical info</span><span class="toc-sub">Bank, doctor, shopping</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+            <a class="toc-card" href="#en-life"><span class="toc-icon" aria-hidden="true">🌿</span><span class="toc-text"><span class="toc-title">Life in Třeboň</span><span class="toc-sub">Free time and surroundings</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="toc-ctas">
+        <a class="toc-cta primary" href="https://algaonboarding.vercel.app/onboarding" target="_blank" rel="noopener"><span class="toc-icon" aria-hidden="true">📋</span><span class="toc-text"><span class="toc-title">Onboarding tracker</span><span class="toc-sub">Sign-in required</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
+        <a class="toc-cta secondary" href="#en-ask"><span class="toc-icon" aria-hidden="true">💬</span><span class="toc-text"><span class="toc-title">Ask HR a question</span><span class="toc-sub">We are happy to help</span></span><span class="toc-arrow" aria-hidden="true">›</span></a>
       </div>
     </nav>
 
